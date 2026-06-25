@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<title>RNMP Dealer Cockpit — App Prototype</title>
+<style>
+:root{
+  --ink:#0F1A2A;--ink-soft:#5A6678;--ink-faint:#8B96A6;--line:#E4E8EF;--bg:#F6F8FB;--card:#FFFFFF;
+  --pmg:#D11F2A;--hsd:#1F6FB2;--good:#1E9E6A;--good-soft:#E7F5EE;--warn:#C97A12;--warn-soft:#FBF1E2;
+  --bad:#C0392B;--bad-soft:#FBEBE9;--grey:#9AA6B5;--grey-soft:#EEF1F5;
+  --accent:#3B4A9E;--accent-soft:#ECEEFB;
+  --radius:14px;--shadow:0 1px 2px rgba(16,26,42,.04),0 8px 24px rgba(16,26,42,.06);
+  --sans:"Inter",-apple-system,sans-serif;--display:"Space Grotesk","Inter",sans-serif;--mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:#E9EDF3;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;padding:28px 18px}
+
+/* ===== layout: phone + spec rail ===== */
+.stage{max-width:1180px;margin:0 auto;display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.intro{flex:1;min-width:300px;max-width:420px}
+.intro .brand{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.intro .mark{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--pmg),#8E1219);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow)}
+.intro h1{font-size:22px;font-weight:700;font-family:var(--display);letter-spacing:-.5px}
+.intro .sub{font-size:12.5px;color:var(--ink-soft);font-weight:500}
+.intro p{font-size:13.5px;color:var(--ink-soft);margin:14px 0;line-height:1.6}
+.featlist{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.featlist li{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-size:12.5px;display:flex;gap:11px;align-items:center;box-shadow:var(--shadow);cursor:pointer;transition:.12s}
+.featlist li:hover{border-color:var(--accent);transform:translateX(3px)}
+.featlist li.on{border-color:var(--accent);background:var(--accent-soft)}
+.featlist .ic{width:30px;height:30px;border-radius:8px;background:var(--grey-soft);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.featlist b{font-weight:700;display:block;font-size:12.5px}
+.featlist span{color:var(--ink-soft);font-size:11px}
+.note{margin-top:20px;font-size:11px;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:14px;line-height:1.6}
+
+/* ===== phone frame ===== */
+.phone{width:390px;flex-shrink:0;background:#0F1A2A;border-radius:42px;padding:11px;box-shadow:0 30px 70px rgba(16,26,42,.28),0 8px 20px rgba(16,26,42,.12)}
+.screen{background:var(--bg);border-radius:32px;height:780px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.statusbar{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12px;font-weight:600;color:var(--ink);flex-shrink:0;background:var(--card)}
+.statusbar .dots{display:flex;gap:4px;align-items:center}
+.statusbar .dots span{font-size:11px}
+
+/* app header inside phone */
+.appbar{background:var(--card);padding:8px 16px 12px;border-bottom:1px solid var(--line);flex-shrink:0}
+.appbar .row1{display:flex;align-items:center;justify-content:space-between}
+.appbar .who{display:flex;align-items:center;gap:9px}
+.appbar .avatar{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--pmg),#8E1219);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;font-family:var(--display)}
+.appbar .who b{font-size:13.5px;font-weight:700;display:block;line-height:1.2}
+.appbar .who span{font-size:10.5px;color:var(--ink-soft);font-family:var(--mono)}
+.appbar .bell{width:34px;height:34px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;cursor:pointer}
+.appbar .bell .badge{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:var(--pmg);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono)}
+.screen-title{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink-soft);font-weight:700;margin-top:10px}
+
+/* scroll body */
+.body{flex:1;overflow-y:auto;padding:14px 14px 18px}
+.body::-webkit-scrollbar{width:0}
+
+/* ===== bottom nav ===== */
+.tabbar{flex-shrink:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px 9px}
+.tabbar button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--sans);cursor:pointer;color:var(--ink-faint);font-size:9.5px;font-weight:600;padding:3px 0}
+.tabbar button .ti{font-size:18px;line-height:1}
+.tabbar button.on{color:var(--accent)}
+
+/* ===== shared cards ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.card-h{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.card-h h3{font-size:12.5px;font-weight:700;font-family:var(--display)}
+.card-h .more{font-size:10.5px;color:var(--accent);font-weight:600;cursor:pointer}
+.card-b{padding:13px 14px}
+.cap{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:700}
+.mono{font-family:var(--mono)}
+.big{font-family:var(--display);font-weight:600;letter-spacing:-.5px;font-feature-settings:"tnum" 1}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:11px;font-size:10px;font-weight:700}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.pmg{background:var(--bad-soft);color:var(--pmg)}
+.pill.hsd{background:#E7F0F8;color:var(--hsd)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.pill.grey{background:var(--grey-soft);color:var(--ink-soft)}
+
+.btn{width:100%;padding:12px;border:none;border-radius:11px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;font-family:var(--sans);cursor:pointer;box-shadow:var(--shadow)}
+.btn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--line)}
+.btn.pmg{background:var(--pmg)}
+.btn.sm{padding:9px;font-size:12px}
+
+/* ===== HOME ===== */
+.hero-greet{font-size:14px;font-weight:600;margin-bottom:2px}
+.hero-greet b{font-family:var(--display)}
+.hero-sub{font-size:11px;color:var(--ink-soft);margin-bottom:13px}
+.balance-card{background:linear-gradient(135deg,#1B2A45,#0F1A2A);color:#fff;border-radius:var(--radius);padding:16px;margin-bottom:13px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.balance-card::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.04)}
+.balance-card .cap{color:rgba(255,255,255,.6)}
+.balance-card .amt{font-size:30px;font-family:var(--display);font-weight:600;letter-spacing:-1px;margin:5px 0 2px;font-feature-settings:"tnum" 1}
+.balance-card .meta{font-size:10.5px;color:rgba(255,255,255,.7);font-family:var(--mono)}
+.balance-card .split{display:flex;gap:18px;margin-top:13px;padding-top:13px;border-top:1px solid rgba(255,255,255,.12)}
+.balance-card .split div .l{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.55);font-weight:700}
+.balance-card .split div .v{font-size:14px;font-family:var(--mono);font-weight:600;margin-top:2px}
+.balance-card.overdue{background:linear-gradient(135deg,#7A1A18,#4A0F0E)}
+.overdue-strip{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.1);border-radius:9px;padding:8px 11px;margin-top:11px}
+.overdue-strip .ovl{font-size:12.5px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.overdue-strip .ovi{font-size:13px}
+.overdue-strip .ovr{font-size:10px;color:rgba(255,255,255,.8);font-family:var(--mono)}
+.pay-btn{width:100%;margin-top:12px;padding:11px;border:none;border-radius:10px;background:#fff;color:#7A1A18;font-weight:700;font-size:12.5px;font-family:var(--sans);cursor:pointer}
+.penalty-warn{display:flex;gap:11px;align-items:flex-start;background:var(--bad-soft);border:1px solid #F1C9C4;border-radius:12px;padding:12px 13px;margin-bottom:12px}
+.penalty-warn .pw-ic{font-size:17px;color:var(--bad)}
+.penalty-warn .pw-txt b{font-size:12.5px;font-weight:700;color:var(--bad);display:block}
+.penalty-warn .pw-txt span{font-size:11px;color:var(--ink-soft);display:block;margin-top:2px;line-height:1.4}
+.pen-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pen-row:last-of-type{border-bottom:none}
+.pen-l{display:flex;align-items:flex-start;gap:10px}
+.pen-ic{width:28px;height:28px;border-radius:8px;background:var(--bad-soft);color:var(--bad);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.pen-t{font-size:12px;font-weight:600;line-height:1.2}
+.pen-d{font-size:10px;color:var(--ink-soft);margin-top:2px;line-height:1.4}
+.pen-amt{font-size:12.5px;font-weight:600;color:var(--bad)}
+.pen-foot{font-size:9.5px;color:var(--ink-faint);font-weight:600;padding-top:9px;margin-top:4px;border-top:1px dashed var(--line);text-align:center}
+.pen-day{font-size:9px;background:var(--bad-soft);color:var(--bad);padding:1px 6px;border-radius:6px;font-weight:700;font-family:var(--mono);margin-left:4px}
+.accrue-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.accrue-row:last-of-type{border-bottom:none}
+.accrue-row .ar-l{display:flex;align-items:center;gap:9px}
+.accrue-row .ar-inv{font-size:12.5px;font-weight:700}
+.accrue-row .ar-meta{font-size:10px;color:var(--ink-soft);margin-top:1px}
+.accrue-row .ar-r{text-align:right}
+.accrue-row .ar-amt{font-size:14px;font-weight:700;color:var(--bad)}
+.accrue-row .ar-sub{font-size:9px;color:var(--ink-faint);font-family:var(--mono);margin-top:1px}
+.led-tx .ic.pen{background:var(--bad-soft);color:var(--bad)}
+
+.quickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:13px}
+.arrive-banner{background:var(--accent-soft);border:1px solid #C9D0F2;border-radius:12px;padding:11px 13px;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;animation:pulse 2.2s infinite}
+.arrive-banner .ab-l{display:flex;align-items:center;gap:11px}
+.arrive-banner .ab-ic{font-size:20px}
+.arrive-banner .ab-t{font-size:12.5px;font-weight:700;color:var(--accent)}
+.arrive-banner .ab-s{font-size:10.5px;color:var(--ink-soft);font-family:var(--mono);margin-top:1px}
+.arrive-banner .ab-go{font-size:20px;color:var(--accent);font-weight:700}
+.qa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:.12s}
+.qa:hover{border-color:var(--accent);transform:translateY(-2px)}
+.qa .qi{font-size:19px}
+.qa .ql{font-size:9.5px;font-weight:600;margin-top:5px;color:var(--ink-soft);line-height:1.2}
+
+.minirow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.minirow:last-child{border-bottom:none}
+.minirow .left{display:flex;align-items:center;gap:10px}
+.minirow .dot{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.minirow .t{font-size:12.5px;font-weight:600;line-height:1.25}
+.minirow .s{font-size:10.5px;color:var(--ink-soft);font-family:var(--mono)}
+.minirow .r{text-align:right}
+.minirow .rv{font-size:13px;font-weight:600;font-family:var(--mono)}
+
+/* stat tiles */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+.stat.pmg::before{background:var(--pmg)}.stat.hsd::before{background:var(--hsd)}
+.stat .v{font-size:21px;font-family:var(--display);font-weight:600;letter-spacing:-.5px;margin-top:5px}
+.stat .u{font-size:10px;color:var(--ink-faint);font-family:var(--mono)}
+.stat .chg{font-size:10px;font-weight:700;font-family:var(--mono);margin-top:4px}
+.stat .chg.up{color:var(--good)}.stat .chg.down{color:var(--bad)}
+
+/* ===== ORDERS ===== */
+.seg{display:flex;background:var(--grey-soft);border-radius:10px;padding:3px;margin-bottom:13px}
+.seg button{flex:1;border:none;background:none;padding:8px;border-radius:8px;font-size:11.5px;font-weight:600;color:var(--ink-soft);font-family:var(--sans);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+
+.order-card{padding:13px 14px}
+.order-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.order-id{font-size:10.5px;color:var(--ink-soft);font-family:var(--mono)}
+.order-title{font-size:13px;font-weight:700;margin-top:1px}
+.order-line{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:var(--ink-soft)}
+.order-line b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.order-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+
+/* order builder */
+.prod-pick{display:flex;gap:8px;margin-bottom:13px}
+.prod-pick .pp{flex:1;border:1.5px solid var(--line);border-radius:11px;padding:11px;cursor:pointer;text-align:center;transition:.12s}
+.prod-pick .pp.on.pmg{border-color:var(--pmg);background:var(--bad-soft)}
+.prod-pick .pp.on.hsd{border-color:var(--hsd);background:#E7F0F8}
+.prod-pick .pp .pn{font-size:13px;font-weight:700}
+.prod-pick .pp .pp-s{font-size:9.5px;color:var(--ink-soft);font-family:var(--mono);margin-top:2px}
+.field{margin-bottom:13px}
+.field label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:700;display:block;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-family:var(--sans);font-size:13px;color:var(--ink);background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.qty-step{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty-step button{width:46px;padding:11px;border:none;background:var(--bg);font-size:18px;cursor:pointer;color:var(--accent);font-weight:700}
+.qty-step input{border:none;text-align:center;border-radius:0;font-family:var(--mono);font-weight:600;font-size:15px}
+.summary-box{background:var(--bg);border:1px dashed var(--line);border-radius:11px;padding:12px;margin-bottom:13px}
+.comp-hint{font-size:10.5px;color:var(--accent);font-weight:600;font-family:var(--mono);margin-top:7px}
+.summary-box .sl{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--ink-soft)}
+.summary-box .sl.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.summary-box .sl.tot b{font-family:var(--mono)}
+
+/* ===== TRACKER ===== */
+.track-head{background:linear-gradient(135deg,#1B2A45,#0F1A2A);color:#fff;border-radius:var(--radius);padding:15px;margin-bottom:14px}
+.track-head .order-id{color:rgba(255,255,255,.6)}
+.track-head .th-prod{font-size:16px;font-weight:700;font-family:var(--display);margin-top:3px}
+.track-head .th-eta{font-size:11px;color:rgba(255,255,255,.75);font-family:var(--mono);margin-top:6px}
+.stages{position:relative;padding-left:8px}
+.stage-i{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.stage-i:last-child{padding-bottom:0}
+.stage-i::before{content:"";position:absolute;left:11px;top:24px;bottom:-2px;width:2px;background:var(--line)}
+.stage-i:last-child::before{display:none}
+.stage-i.done::before{background:var(--good)}
+.stage-dot{width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:1;color:var(--ink-faint)}
+.stage-i.done .stage-dot{background:var(--good);border-color:var(--good);color:#fff}
+.stage-i.now .stage-dot{background:var(--accent);border-color:var(--accent);color:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(59,74,158,.4)}50%{box-shadow:0 0 0 6px rgba(59,74,158,0)}}
+.stage-txt{flex:1;padding-top:1px}
+.stage-txt .st{font-size:12.5px;font-weight:700}
+.stage-i.pending .stage-txt .st{color:var(--ink-faint);font-weight:600}
+.stage-txt .stime{font-size:10.5px;color:var(--ink-soft);font-family:var(--mono);margin-top:1px}
+.gps-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gps-map{height:120px;background:linear-gradient(135deg,#E7F0F8,#EEF1F5);position:relative;display:flex;align-items:center;justify-content:center}
+.gps-map .truck{font-size:26px;position:absolute;left:38%;top:42%}
+.gps-map .pin{font-size:20px;position:absolute;right:18%;top:30%}
+.gps-soon{font-size:9.5px;color:var(--ink-soft);text-align:center;padding:7px;background:var(--bg);font-weight:600}
+
+/* ===== LEDGER ===== */
+.led-tx{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
+.led-tx:last-child{border:none}
+.led-tx .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-right:10px}
+.led-tx .ic.dr{background:var(--bad-soft);color:var(--bad)}
+.led-tx .ic.cr{background:var(--good-soft);color:var(--good)}
+.led-tx .meta{flex:1}
+.led-tx .meta .t{font-size:12px;font-weight:600;line-height:1.2}
+.led-tx .meta .d{font-size:10px;color:var(--ink-soft);font-family:var(--mono)}
+.led-tx .amt{font-family:var(--mono);font-weight:600;font-size:12.5px;text-align:right}
+.led-tx .amt.dr{color:var(--bad)}.led-tx .amt.cr{color:var(--good)}
+.led-tx .amt .bal{font-size:9.5px;color:var(--ink-faint);font-weight:500;margin-top:1px}
+
+/* ===== SHORTAGE ===== */
+.claim-card{padding:13px 14px}
+.claim-head{display:flex;justify-content:space-between;align-items:flex-start}
+.claim-prod{font-size:13px;font-weight:700}
+.claim-meta{font-size:10.5px;color:var(--ink-soft);font-family:var(--mono);margin-top:1px}
+.gauge-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:11px 0;text-align:center}
+.id-strip{display:flex;gap:8px;margin-top:10px}
+.id-strip .ids{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center}
+.id-strip .idl{font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700}
+.id-strip .idv{font-size:11.5px;font-family:var(--mono);font-weight:600}
+.gauge-row .g{background:var(--bg);border-radius:9px;padding:8px 4px}
+.gauge-row .g .gl{font-size:8.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700}
+.gauge-row .g .gv{font-size:14px;font-family:var(--mono);font-weight:600;margin-top:3px}
+.gauge-row .g.short .gv{color:var(--pmg)}
+.claim-steps{display:flex;gap:4px;margin-top:11px}
+.claim-steps .cs{flex:1;height:4px;border-radius:3px;background:var(--grey-soft)}
+.claim-steps .cs.on{background:var(--good)}
+.claim-steps-lbl{display:flex;justify-content:space-between;font-size:8.5px;color:var(--ink-faint);font-weight:600;margin-top:5px}
+
+/* ===== SALES ===== */
+.month-pick{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:13px}
+.month-pick::-webkit-scrollbar{height:0}
+.mp{flex-shrink:0;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:600;color:var(--ink-soft);cursor:pointer;font-family:var(--mono)}
+.mp.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding:10px 0}
+.bar-chart .bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:flex-end;height:100%}
+.bar-chart .bars{display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.bar-chart .bar{width:8px;border-radius:3px 3px 0 0}
+.bar-chart .bar.pmg{background:var(--pmg)}.bar-chart .bar.hsd{background:var(--hsd)}
+.bar-chart .bx{font-size:8.5px;color:var(--ink-faint);font-family:var(--mono)}
+.legend-row{display:flex;gap:16px;justify-content:center;margin-top:4px}
+.legend-row span{font-size:10px;color:var(--ink-soft);font-weight:600;display:flex;align-items:center;gap:5px}
+.legend-row i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+/* daily entry */
+.entry-day{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.entry-day .dd{font-size:11.5px;font-weight:600;font-family:var(--mono)}
+.entry-day .vals{display:flex;gap:14px}
+.entry-day .vals .vv{text-align:right}
+.entry-day .vals .vv .n{font-size:12px;font-family:var(--mono);font-weight:600}
+.entry-day .vals .vv .k{font-size:8px;color:var(--ink-faint);text-transform:uppercase;font-weight:700}
+
+/* ===== COMPLAINTS ===== */
+.cmp-card{padding:13px 14px}
+.cmp-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.cmp-title{font-size:13px;font-weight:700}
+.cmp-id{font-size:10px;color:var(--ink-soft);font-family:var(--mono)}
+.cmp-desc{font-size:11.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:10px}
+.sla-bar{height:6px;border-radius:4px;background:var(--grey-soft);overflow:hidden;margin-top:4px}
+.sla-bar .sf{height:100%;border-radius:4px}
+.sla-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-soft);font-family:var(--mono);margin-top:5px}
+
+/* ===== SALES ANALYSIS ===== */
+.mix-wrap{display:flex;align-items:center;gap:18px}
+.donut{width:104px;height:104px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative}
+.donut-hole{width:68px;height:68px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-hole .dh-v{font-size:22px;font-weight:700;font-family:var(--display);letter-spacing:-1px;color:var(--pmg)}
+.donut-hole .dh-v span{font-size:12px}
+.donut-hole .dh-l{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);font-weight:700}
+.mix-legend{flex:1;display:flex;flex-direction:column;gap:11px}
+.mix-legend .ml{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.mix-legend .ml b{font-weight:700}
+.mix-legend .mlc{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.mix-legend .ml>div{flex:1}
+.mix-legend .mlv{font-size:11.5px;color:var(--ink-soft);font-weight:600}
+.trend-svg{width:100%;height:110px;display:block}
+.trend-axis{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink-faint);margin-top:6px}
+
+/* ===== ORDER CALENDAR ===== */
+.cal-summary{background:linear-gradient(135deg,#1B2A45,#0F1A2A);color:#fff;border-radius:var(--radius);padding:15px;margin-bottom:13px;box-shadow:var(--shadow)}
+.cs-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.cs-cap{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.6);font-weight:700}
+.cs-big{font-size:30px;font-family:var(--display);font-weight:600;letter-spacing:-1px;margin-top:3px;font-feature-settings:"tnum" 1}
+.cs-big span{font-size:15px;color:rgba(255,255,255,.7)}
+.cs-side{text-align:right;display:flex;flex-direction:column;gap:5px;margin-top:3px}
+.cs-line{display:flex;flex-direction:column;gap:3px}
+.cs-side .csl{font-size:10px;color:rgba(255,255,255,.75);font-family:var(--mono)}
+.cs-bar{height:9px;border-radius:5px;overflow:hidden;display:flex;margin-bottom:8px}
+.cs-bar .csb.pmg{background:var(--pmg)}.cs-bar .csb.hsd{background:var(--hsd)}
+.cs-legend{display:flex;gap:16px}
+.cs-legend span{font-size:10.5px;color:rgba(255,255,255,.8);font-weight:600;font-family:var(--mono);display:flex;align-items:center;gap:6px}
+.cs-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}
+.cal-head b{font-size:14px;font-weight:700;font-family:var(--display)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:5px}
+.cal-dow span{text-align:center;font-size:9px;font-weight:700;color:var(--ink-faint);text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{min-height:58px;border:1px solid var(--line);border-radius:7px;padding:4px;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+.cal-cell.empty{border:none;background:none}
+.cal-cell.has{border-color:#CBD5E6;background:#FBFCFE;box-shadow:inset 0 0 0 1px rgba(59,74,158,.04)}
+.cal-cell .cal-d{font-size:9.5px;font-weight:600;color:var(--ink-faint);font-family:var(--mono);line-height:1}
+.cal-cell.has .cal-d{color:var(--ink);font-weight:700}
+.cal-ords{display:flex;flex-direction:column;gap:2px;margin-top:3px}
+.cal-bar{height:13px;border-radius:3px;width:var(--w,100%);min-width:26px;display:flex;align-items:center;padding:0 3px;position:relative}
+.cal-bar.pmg{background:var(--pmg)}.cal-bar.hsd{background:var(--hsd)}.cal-bar.lub{background:var(--warn);width:auto}
+.cal-bar .cb-q{font-size:8px;font-weight:800;color:#fff;font-family:var(--mono);white-space:nowrap;letter-spacing:-.2px}
+.cal-tot{font-size:8px;color:var(--ink-soft);font-weight:700;margin-top:auto;padding-top:2px;text-align:right}
+
+.ol-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.ol-row:last-child{border-bottom:none}
+.ol-l{display:flex;align-items:center;gap:9px}
+.ol-day{font-size:11.5px;font-weight:600;color:var(--ink-soft);min-width:48px}
+.ol-q{font-size:13px;font-weight:700;font-family:var(--mono)}
+.ol-ch{font-size:9.5px;color:var(--ink-faint);font-weight:500}
+
+/* ===== TANK GAIN/LOSS REPORT ===== */
+.gl-mtd{border-radius:var(--radius);padding:15px;margin-bottom:13px;color:#fff;box-shadow:var(--shadow)}
+.gl-mtd.loss{background:linear-gradient(135deg,#7A1A18,#4A0F0E)}
+.gl-mtd.gain{background:linear-gradient(135deg,#15724E,#0C3D2A)}
+.gl-mtd .gm-cap{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.7);font-weight:700}
+.gl-mtd .gm-amt{font-size:32px;font-family:var(--display);font-weight:600;letter-spacing:-1px;margin:3px 0 2px;font-feature-settings:"tnum" 1}
+.gl-mtd .gm-amt span{font-size:15px;color:rgba(255,255,255,.7)}
+.gl-mtd .gm-split{display:flex;gap:20px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.14)}
+.gl-mtd .gms-l{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:rgba(255,255,255,.6);font-weight:700;display:block}
+.gl-mtd .gms-v{font-size:14px;font-family:var(--mono);font-weight:600;margin-top:2px;display:block}
+.seg.seg-4 button{padding:8px 4px;font-size:11px}
+.gl-tbl{font-size:11.5px}
+.gl-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.gl-row:last-child{border-bottom:none}
+.gl-hdr{background:#FBFCFE;font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700}
+.gl-hdr .glc.pmg{color:var(--pmg)}.gl-hdr .glc.hsd{color:var(--hsd)}.gl-hdr .glc.acc{color:var(--accent)}
+.gl-tot{background:var(--accent-soft);font-weight:700}
+.gl-m{font-weight:600;color:var(--ink-soft)}
+.glc{text-align:right;font-weight:600}
+.glc.neg{color:var(--bad)}.glc.pos{color:var(--good)}
+.glc.glnet{font-weight:700}
+.gl-bars{display:flex;align-items:stretch;gap:6px;height:90px;position:relative}
+.glb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.glb-track{flex:1;width:100%;position:relative;border-radius:4px}
+.glb-fill{position:absolute;left:15%;right:15%;border-radius:3px}
+.glb-fill.up{background:var(--good)}
+.glb-fill.down{background:var(--bad)}
+.glb-x{font-size:8.5px;color:var(--ink-faint)}
+.gl-mid{height:1px;background:var(--line);margin-top:-22px;position:relative;z-index:-1}
+
+/* ===== NOTIFICATIONS ===== */
+.notif-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.notif-head .nh-t{font-size:14px;font-weight:700;font-family:var(--display)}
+.notif-head .nh-s{font-size:11px;color:var(--ink-soft);margin-top:1px}
+.notif-head .nh-clear{padding:7px 13px;border:1px solid var(--line);background:var(--card);border-radius:9px;font-size:11.5px;font-weight:600;color:var(--accent);font-family:var(--sans);cursor:pointer}
+.notif-row{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.notif-row:last-child{border-bottom:none}
+.notif-row.unread{background:#FBFCFE}
+.notif-row:hover{background:var(--bg)}
+.nr-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.nr-ic.bad{background:var(--bad-soft)}.nr-ic.warn{background:var(--warn-soft)}.nr-ic.acc{background:var(--accent-soft)}.nr-ic.good{background:var(--good-soft)}
+.nr-body{flex:1;min-width:0}
+.nr-t{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.nr-dot{width:7px;height:7px;border-radius:50%;background:var(--pmg);flex-shrink:0}
+.nr-b{font-size:11px;color:var(--ink-soft);line-height:1.45;margin-top:3px}
+.nr-time{font-size:9.5px;color:var(--ink-faint);margin-top:4px}
+.nr-go{font-size:18px;color:var(--ink-faint);align-self:center}
+
+/* ===== PRICING / PROFILE / DOCUMENTS ===== */
+.price-tbl{font-size:11.5px}
+.pt-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.pt-row:last-child{border-bottom:none}
+.pt-hdr{background:#FBFCFE;font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700}
+.pt-now{background:var(--accent-soft)}
+.pt-date{font-weight:600;color:var(--ink-soft)}
+.ptc{text-align:right;font-weight:600}
+.ptc.dim{color:var(--ink-faint);font-weight:500}
+.pt-hdr .ptc.pmg{color:var(--pmg)}.pt-hdr .ptc.hsd{color:var(--hsd)}
+.pf-hero{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,#1B2A45,#0F1A2A);color:#fff;border-radius:var(--radius);padding:15px;margin-bottom:13px}
+.pf-avatar{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--pmg),#8E1219);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;font-family:var(--display)}
+.pf-name{font-size:15px;font-weight:700;font-family:var(--display)}
+.pf-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px}
+.pf-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pf-row:last-child{border-bottom:none}
+.pf-l{font-size:11px;color:var(--ink-soft);font-weight:600;flex-shrink:0}
+.pf-v{font-size:12px;font-weight:600;text-align:right}
+.doc-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.doc-row:last-child{border-bottom:none}
+.doc-t{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.doc-new{font-size:8px;font-weight:800;background:var(--pmg);color:#fff;padding:1px 6px;border-radius:6px;letter-spacing:.5px}
+.doc-d{font-size:10px;color:var(--ink-soft);margin-top:2px}
+.doc-dl{font-size:17px;color:var(--accent);cursor:pointer}
+
+/* ===== LUBRICANTS ===== */
+.ord-mode{display:flex;gap:8px;margin-bottom:13px}
+.ord-mode button{flex:1;padding:10px;border:1.5px solid var(--line);background:var(--card);border-radius:11px;font-size:13px;font-weight:700;color:var(--ink-soft);font-family:var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.ord-mode button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.seg-badge{display:none;background:var(--pmg);color:#fff;font-size:9px;font-weight:700;border-radius:8px;padding:0 5px;margin-left:4px;min-width:15px;height:15px;align-items:center;justify-content:center;font-family:var(--mono)}
+.lube-hero{background:linear-gradient(135deg,var(--warn),#A85D0C);color:#fff;border-radius:var(--radius);padding:14px 15px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow)}
+.lube-hero .lh-cap{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.75);font-weight:700}
+.lube-hero .lh-t{font-size:15px;font-weight:700;font-family:var(--display);margin-top:2px}
+.lube-hero .lh-ic{font-size:26px}
+.sku-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sku-row:last-child{border-bottom:none}
+.sku-grade{font-size:13px;font-weight:700}
+.sku-grade .sku-pack{font-size:10px;font-weight:600;color:var(--warn);background:var(--warn-soft);padding:1px 6px;border-radius:6px;margin-left:4px}
+.sku-meta{font-size:10px;color:var(--ink-soft);margin-top:3px}
+.sku-add{padding:7px 16px;border:1px solid var(--accent);background:var(--card);color:var(--accent);border-radius:9px;font-size:12px;font-weight:700;font-family:var(--sans);cursor:pointer}
+.sku-add:hover{background:var(--accent-soft)}
+.sku-step{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.sku-step button{width:34px;padding:7px;border:none;background:var(--bg);font-size:16px;cursor:pointer;color:var(--accent);font-weight:700}
+.sku-step span{min-width:30px;text-align:center;font-weight:700;font-size:13px}
+.cart-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.cart-row:last-child{border-bottom:none}
+.cart-name{font-size:12.5px;font-weight:700}
+.cart-meta{font-size:10px;color:var(--ink-soft);margin-top:2px}
+
+/* ===== SHORTAGE SETTLEMENT ===== */
+.settle-card{background:linear-gradient(135deg,#1B2A45,#0F1A2A);color:#fff;border-radius:var(--radius);padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}
+.settle-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.settle-cap{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.6);font-weight:700}
+.settle-month{font-size:15px;font-weight:700;font-family:var(--display);margin-top:2px}
+.settle-amt{font-size:30px;font-family:var(--display);font-weight:600;letter-spacing:-1px;margin:4px 0 2px;font-feature-settings:"tnum" 1}
+.settle-meta{font-size:10.5px;color:rgba(255,255,255,.65)}
+.settle-due{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.12);font-size:10.5px;font-family:var(--mono);color:rgba(255,255,255,.8)}
+.settle-due.pending span:first-child{color:#FFD9A0;font-weight:600}
+.settle-pipe{display:flex;align-items:flex-start;justify-content:space-between}
+.settle-pipe .sp{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:60px;text-align:center}
+.settle-pipe .sp-dot{width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.settle-pipe .sp.done .sp-dot{background:var(--good);border-color:var(--good)}
+.settle-pipe .sp.now .sp-dot{background:var(--warn);border-color:var(--warn);animation:pulse 1.6s infinite}
+.settle-pipe .sp-l{font-size:8.5px;font-weight:600;color:var(--ink-soft);line-height:1.2}
+.settle-pipe .sp.done .sp-l{color:var(--ink)}
+.settle-pipe .sp-line{flex:1;height:2px;background:var(--line);margin-top:10px}
+.settle-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.settle-row:last-of-type{border-bottom:none}
+.settle-row .sr-l{display:flex;align-items:center;gap:9px}
+.settle-row .sr-id{font-size:12px;font-weight:600}
+.settle-row .sr-meta{font-size:9.5px;color:var(--ink-soft);margin-top:1px}
+.settle-row .sr-amt{font-size:12.5px;font-weight:600}
+.settle-total{display:flex;justify-content:space-between;align-items:center;padding:11px 0 2px;margin-top:4px;border-top:2px solid var(--line);font-size:13px;font-weight:700}
+.settle-total b{font-size:15px}
+.settle-locked{background:var(--grey-soft);border-radius:11px;padding:13px;text-align:center;font-size:11.5px;color:var(--ink-soft);font-weight:600}
+.settle-done{border-radius:11px;padding:13px;text-align:center;font-size:12px;font-weight:700}
+.settle-done.acc{background:var(--accent-soft);color:var(--accent)}
+.settle-done.good{background:var(--good-soft);color:var(--good)}
+
+/* ===== LIVE DELIVERY CARD ===== */
+.live-card{background:linear-gradient(135deg,#10243B,#0F1A2A);border:1px solid #1E3450;border-radius:var(--radius);padding:14px;margin-bottom:13px;cursor:pointer;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.live-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.live-badge{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.8px;color:#fff;background:var(--pmg);padding:3px 9px;border-radius:7px}
+.live-badge i{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.live-eta{font-size:11px;color:rgba(255,255,255,.7);font-weight:600}
+.live-prod{font-size:14px;font-weight:700;color:#fff;font-family:var(--display);display:flex;align-items:center;gap:8px}
+.live-meta{font-size:10px;color:rgba(255,255,255,.6);margin-top:4px}
+.live-stages{display:flex;gap:6px;margin-top:12px}
+.live-stages .lst{flex:1;text-align:center}
+.live-stages .lsd{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.18)}
+.live-stages .lst.done .lsd{background:var(--good)}
+.live-stages .lst.now .lsd{background:#fff;animation:blink 1.4s infinite}
+.live-stages .lsl{font-size:8px;color:rgba(255,255,255,.6);font-weight:600;display:block;margin-top:4px;text-transform:uppercase;letter-spacing:.3px}
+.live-stages .lst.now .lsl{color:#fff}
+
+/* ===== DLS / Daily Log ===== */
+.dls-banner{background:var(--warn-soft);border:1px solid #EBD9B8;border-radius:12px;padding:11px 13px;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between}
+.dls-banner.done{background:var(--good-soft);border-color:#C3E6D3}
+.dls-banner .dlb-l{display:flex;align-items:center;gap:11px}
+.dls-banner .dlb-ic{font-size:19px}
+.dls-banner .dlb-t{font-size:12.5px;font-weight:700}
+.dls-banner .dlb-s{font-size:10px;color:var(--ink-soft);margin-top:1px}
+.dls-cap{font-size:10px;color:var(--ink-soft)}
+.dls-auto{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.dls-auto .da{background:var(--bg);border-radius:9px;padding:8px;text-align:center}
+.dls-auto .da.tot{background:var(--accent-soft)}
+.dls-auto .dal{font-size:8.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-soft);font-weight:700;display:block}
+.dls-auto .dal i{font-style:normal;color:var(--accent);font-size:7.5px;background:#fff;padding:1px 4px;border-radius:6px;margin-left:3px}
+.dls-auto .dav{font-size:14px;font-weight:600;display:block;margin-top:3px}
+.dls-entry{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.dls-recnote{font-size:9px;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:6px 9px;margin-bottom:11px;line-height:1.4}
+.dls-entry .de label{font-size:8.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-soft);font-weight:700;display:block;margin-bottom:5px}
+.dls-entry .de input{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ink);text-align:center}
+.dls-entry .de input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.dls-out{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--bg);border-radius:9px;padding:9px;margin-bottom:11px}
+.dls-out .do{text-align:center}
+.dls-out .dol{font-size:8px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-soft);font-weight:700;display:block}
+.dls-out .dov{font-size:13px;font-weight:600;display:block;margin-top:3px}
+.dls-out .dov.pos{color:var(--good)}.dls-out .dov.neg{color:var(--bad)}
+.dls-cover{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dls-cover .dc{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.dls-cover .dc.transit{background:#F3F6FB}
+.dls-cover .dcl{font-size:8.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-soft);font-weight:700;display:block}
+.dls-cover .dcv{font-size:22px;font-weight:600;display:block;margin-top:4px;letter-spacing:-.5px}
+.formula-note{font-size:10px;color:var(--ink-soft);line-height:1.7;font-family:var(--mono)}
+.formula-note b{color:var(--ink);font-family:var(--sans);font-weight:700}
+.formula-note .fn-soft{color:var(--ink-faint);font-size:9.5px}
+
+/* ===== RECEIPT ENTRY ===== */
+.rcpt-head{background:linear-gradient(135deg,#1B2A45,#0F1A2A);color:#fff;border-radius:var(--radius);padding:15px;margin-bottom:13px}
+.rcpt-head .order-id{color:rgba(255,255,255,.6)}
+.rcpt-head .th-prod{font-size:16px;font-weight:700;font-family:var(--display);margin-top:4px;display:flex;align-items:center;gap:8px}
+.chamber-card{padding:13px 14px;margin-bottom:11px}
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:11px}
+.ch-head b{font-size:13px;font-weight:700;display:block}
+.ch-meta{font-size:9.5px;color:var(--ink-soft);font-family:var(--mono);display:block;margin-top:2px}
+.dip-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+.dip-f label{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);font-weight:700;display:block;margin-bottom:5px}
+.dip-f input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink);background:#fff;text-align:center}
+.dip-f input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.ch-result{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--bg);border-radius:9px;padding:9px}
+.ch-result .cr{text-align:center}
+.ch-result .crl{font-size:8px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink-soft);font-weight:700;display:block}
+.ch-result .crv{font-size:15px;font-family:var(--mono);font-weight:600;display:block;margin-top:3px}
+.ch-result .crv.short{color:var(--pmg)}
+.ch-result .cru{font-size:8px;color:var(--ink-faint);font-family:var(--mono)}
+.upload-box{border:1.5px dashed var(--line);border-radius:11px;padding:18px;text-align:center;cursor:pointer;transition:.12s}
+.upload-box:hover{border-color:var(--accent);background:var(--accent-soft)}
+.upload-box.done{border-color:var(--good);border-style:solid;background:var(--good-soft)}
+.upload-box .up-ic{font-size:24px}
+.upload-box .up-t{font-size:12px;font-weight:600;margin-top:6px}
+.upload-box .up-s{font-size:9.5px;color:var(--ink-soft);margin-top:3px}
+
+.empty{text-align:center;padding:40px 20px;color:var(--ink-faint)}
+.empty .ei{font-size:34px;margin-bottom:10px}
+.empty .et{font-size:13px;font-weight:600}
+.empty .es{font-size:11px;margin-top:4px}
+
+.fab{position:absolute;bottom:78px;right:16px;width:50px;height:50px;border-radius:16px;background:var(--accent);color:#fff;font-size:24px;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(59,74,158,.4);cursor:pointer;z-index:5}
+
+.divider{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-faint);font-weight:700;margin:16px 2px 9px}
+
+@media print{body{background:#fff}.intro,.note{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ===== LEFT: context rail ===== -->
+  <div class="intro">
+    <div class="brand">
+      <div class="mark">HTL</div>
+      <div>
+        <h1>Dealer Cockpit</h1>
+        <div class="sub">RNMP · Dealer-facing app · SK ZIC retail network</div>
+      </div>
+    </div>
+    <p>Separate dealer app on the shared RNMP backend. Every action the dealer takes here lands in the same data model the ASM app, logistics desk, and portal read from — one source of truth, no contradictions.</p>
+    <div class="cap" style="margin-bottom:8px">Tap a surface to jump to it</div>
+    <ul class="featlist" id="featlist">
+      <li data-tab="home" class="on"><span class="ic">🏠</span><div><b>Home</b><span>Balance, sales pulse, alerts, quick actions</span></div></li>
+      <li data-tab="sales"><span class="ic">📈</span><div><b>Sales Record</b><span>Daily Sales Log · analysis · gain/loss</span></div></li>
+      <li data-tab="orders"><span class="ic">🛒</span><div><b>Order</b><span>Fuel + lube ordering · approval chain</span></div></li>
+      <li data-tab="track"><span class="ic">🚚</span><div><b>Delivery Tracker</b><span>Stage tracker now · GPS when telematics live</span></div></li>
+      <li data-tab="receipt"><span class="ic">📦</span><div><b>Product Receipt</b><span>Per-chamber receipt entry · shortage calculator</span></div></li>
+      <li data-tab="shortage"><span class="ic">⚖️</span><div><b>Shortage</b><span>Decantation shortage → reimbursement</span></div></li>
+      <li data-tab="ledger"><span class="ic">📒</span><div><b>Ledger</b><span>Balance, statement, ageing, penalties</span></div></li>
+      <li data-tab="complaints"><span class="ic">🛠️</span><div><b>Complaints</b><span>Engineering SLA · resolution clock</span></div></li>
+    </ul>
+    <div class="note"><b>Prototype note for P2P:</b> Interactive shell showing screen structure, field-level behaviour and the design system. Data is illustrative. Org model: 2 regions (North, Centre), 1 RM each. Tolerance bands and definitions match the reconciliation module. Order flow: Dealer → ASM/RM approval → Logistics.</div>
+  </div>
+
+  <!-- ===== PHONE ===== -->
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="dots"><span>📶</span><span>🔋</span></span>
+      </div>
+
+      <!-- app bar -->
+      <div class="appbar">
+        <div class="row1">
+          <div class="who">
+            <div class="avatar">CS</div>
+            <div>
+              <b>City Star Filling</b>
+              <span id="siteCode">N-014 · Lahore</span>
+            </div>
+          </div>
+          <div class="bell" onclick="go('notifications')">🔔<span class="badge" id="notifBadge"></span></div>
+        </div>
+        <div class="screen-title" id="screenTitle">Home</div>
+      </div>
+
+      <!-- scrollable content -->
+      <div class="body" id="appBody"></div>
+
+      <!-- bottom nav -->
+      <div class="tabbar" id="tabbar">
+        <button data-tab="home" class="on"><span class="ti">🏠</span>Home</button>
+        <button data-tab="sales"><span class="ti">📈</span>Sales</button>
+        <button data-tab="orders"><span class="ti">🛒</span>Order</button>
+        <button data-tab="track"><span class="ti">🚚</span>Track</button>
+        <button data-tab="more"><span class="ti">⋯</span>More</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============ MOCK DATA (illustrative) ============ */
+const D = {
+  dealer:{ name:"City Star Filling", code:"N-014", city:"Lahore", region:"North", asm:"Bilal Ahmed", rm:"North RM" },
+  balance: 4_285_600, creditLimit: 6_000_000,
+  overdue: 1_842_300, dueDate:"21 Jun 2026", overdueDays:4,
+  lastPayment:{amt:2_000_000,date:"18 Jun"},
+  // Credit-policy penalty: flat Rs 5,000 PER OVERDUE INVOICE (rule #1),
+  // RECURRING each day the invoice stays unpaid (rule #3).
+  // instances on an invoice = days overdue; charge = days × perInstance.
+  penalty:{ perInstance:5000, cycle:"daily",
+    // overdue invoices currently accruing
+    accruing:[
+      {invoice:"INV-7702",dueDate:"21 Jun 2026",daysOverdue:4,prod:"PMG"}
+    ],
+    ytdCount:9, ytdTotal:45000,
+    log:[
+      {id:"PEN-022",date:"25 Jun 2026",invoice:"INV-7702",day:4,reason:"Day 4 overdue — Rs5,000 daily credit-policy charge",amount:5000,status:"Charged"},
+      {id:"PEN-021",date:"24 Jun 2026",invoice:"INV-7702",day:3,reason:"Day 3 overdue — Rs5,000 daily credit-policy charge",amount:5000,status:"Charged"},
+      {id:"PEN-020",date:"23 Jun 2026",invoice:"INV-7702",day:2,reason:"Day 2 overdue — Rs5,000 daily credit-policy charge",amount:5000,status:"Charged"},
+      {id:"PEN-019",date:"22 Jun 2026",invoice:"INV-7702",day:1,reason:"Day 1 overdue — Rs5,000 daily credit-policy charge",amount:5000,status:"Charged"},
+      {id:"PEN-014",date:"05 Jun 2026",invoice:"INV-7548",day:3,reason:"Day 3 overdue — settled, accrual stopped",amount:5000,status:"Charged"}
+    ]
+  },
+  rates:{ pmg:265.30, hsd:272.95 },
+  sales:{
+    pmgDay:5240, hsdDay:6810, pmgChg:+3.2, hsdChg:-1.4,
+    months:[
+      {m:"Jan",pmg:158,hsd:201},{m:"Feb",pmg:149,hsd:195},{m:"Mar",pmg:162,hsd:208},
+      {m:"Apr",pmg:171,hsd:199},{m:"May",pmg:165,hsd:212},{m:"Jun",pmg:157,hsd:204}
+    ],
+    // last 14 days daily sales (litres) for the trend graph
+    daily:[
+      {d:"11",pmg:5010,hsd:6720},{d:"12",pmg:5180,hsd:6540},{d:"13",pmg:4870,hsd:6980},
+      {d:"14",pmg:5320,hsd:7110},{d:"15",pmg:5090,hsd:6650},{d:"16",pmg:4760,hsd:6420},
+      {d:"17",pmg:5440,hsd:6890},{d:"18",pmg:5210,hsd:7040},{d:"19",pmg:4990,hsd:6710},
+      {d:"20",pmg:5360,hsd:6580},{d:"21",pmg:4990,hsd:6890},{d:"22",pmg:5410,hsd:6650},
+      {d:"23",pmg:5080,hsd:7020},{d:"24",pmg:5240,hsd:6810}
+    ]
+  },
+  // orders by calendar date (June 2026) — what & how much ordered each day
+  orderCalendar:{ year:2026, month:5, firstDow:1, days:30, // month index 5 = June, starts Monday
+    byDate:{
+      "3":[{prod:"HSD",qty:24000}],
+      "9":[{prod:"PMG",qty:16000}],
+      "12":[{prod:"HSD",qty:32000}],
+      "17":[{prod:"LUB",qty:0,label:"X7 ×48"}],
+      "19":[{prod:"HSD",qty:32000}],
+      "22":[{prod:"PMG",qty:16000}],
+      "24":[{prod:"HSD",qty:24000}]
+    }
+  },
+  orders:[
+    {id:"ORD-2461",prod:"HSD",qty:24000,date:"24 Jun",status:"approval",by:"Bilal Ahmed (ASM)",amount:6_550_800},
+    {id:"ORD-2458",prod:"PMG",qty:16000,date:"22 Jun",status:"transit",amount:4_244_800},
+    {id:"ORD-2450",prod:"HSD",qty:32000,date:"19 Jun",status:"delivered",amount:8_734_400},
+    {id:"LUB-0883",prod:"Lubricant",qty:0,date:"17 Jun",status:"delivered",amount:412_300,items:"SK ZIC X7 5W-30 ×48"}
+  ],
+  ledger:[
+    {t:"Credit-policy penalty PEN-014",d:"22 Jun · INV-7702 overdue",amt:-5_000,bal:4_285_600,type:"dr",pen:true},
+    {t:"Fuel Invoice INV-7741",d:"24 Jun · HSD 24,000 L",amt:-6_550_800,bal:4_290_600,type:"dr"},
+    {t:"Payment received",d:"18 Jun · Bank transfer",amt:+2_000_000,bal:-2_260_200,type:"cr"},
+    {t:"Shortage credit (May settlement)",d:"15 Jun · 1 transaction",amt:+84_896,bal:-4_260_200,type:"cr"},
+    {t:"Fuel Invoice INV-7702",d:"12 Jun · PMG 16,000 L",amt:-4_244_800,bal:-4_345_096,type:"dr"},
+    {t:"Lube Invoice LUB-0883",d:"10 Jun · X7 ×48",amt:-412_300,bal:683_954,type:"dr"}
+  ],
+  // SK ZIC lubricant SKU catalogue — grade, pack (litres), units per carton, carton volume, price/carton.
+  // Read from lubricant price master; catalogue stays current without app release.
+  lubeCatalogue:[
+    {sku:"ZIC-X7-5W30-4L",  family:"ZIC X7", grade:"5W-30", pack:4,   unitsPerCarton:4,  pricePerCarton:8980, tag:"Synthetic"},
+    {sku:"ZIC-X7-5W30-1L",  family:"ZIC X7", grade:"5W-30", pack:1,   unitsPerCarton:12, pricePerCarton:6720, tag:"Synthetic"},
+    {sku:"ZIC-X7-10W40-4L", family:"ZIC X7", grade:"10W-40",pack:4,   unitsPerCarton:4,  pricePerCarton:8240, tag:"Synthetic"},
+    {sku:"ZIC-X9-5W40-4L",  family:"ZIC X9", grade:"5W-40", pack:4,   unitsPerCarton:4,  pricePerCarton:10460,tag:"Fully Synthetic"},
+    {sku:"ZIC-X5-10W40-4L", family:"ZIC X5", grade:"10W-40",pack:4,   unitsPerCarton:4,  pricePerCarton:6890, tag:"Semi-Synthetic"},
+    {sku:"ZIC-X5-20W50-4L", family:"ZIC X5", grade:"20W-50",pack:4,   unitsPerCarton:4,  pricePerCarton:6540, tag:"Semi-Synthetic"},
+    {sku:"ZIC-M7-20W50-1L", family:"ZIC M7", grade:"20W-50",pack:1,   unitsPerCarton:12, pricePerCarton:5980, tag:"Motorcycle"},
+    {sku:"ZIC-X5000-15W40-6L",family:"ZIC X5000",grade:"15W-40",pack:6,unitsPerCarton:4,  pricePerCarton:11240,tag:"Diesel CI-4"},
+    {sku:"ZIC-X5000-15W40-20L",family:"ZIC X5000",grade:"15W-40",pack:20,unitsPerCarton:1, pricePerCarton:9120, tag:"Diesel · pail"},
+    {sku:"ZIC-ATF-SP4-1L",  family:"ZIC ATF", grade:"SP-4",  pack:1,   unitsPerCarton:12, pricePerCarton:7080, tag:"Transmission"}
+  ],
+  // deliveries that have ARRIVED and await dealer product receipt entry
+  pendingReceipts:[
+    {id:"ORD-2458",inv:"INV-7741",tanker:"TLX-4471",trip:"TRP-88142",prod:"PMG",
+     chambers:[
+       {ch:1,cap:8000,fullDip:1550,invQty:8000},
+       {ch:2,cap:8000,fullDip:1550,invQty:8000}
+     ]}
+  ],
+  // fleet calibration master (per chamber: capacity + full-dip mm → L/mm derived)
+  // maintained by Logistics in portal; app reads it
+  // DLS — Daily Log Sheet state per product.
+  // Reporting TODAY describes YESTERDAY's movements → establishes today's opening.
+  // opening/net-receipt AUTO-FETCHED; sale/physical dealer-entered; gain/loss derived.
+  dls:{
+    date:"24 Jun 2026", submitted:false,
+    // receiptGross = invoiced; receiptShort = shortage (repaid by company, no physical existence);
+    // net receipt into stock = receiptGross − receiptShort. Auto-fetched from Product Receipt.
+    products:[
+      {prod:"PMG",  capacity:24000, opening:9120, receiptGross:16000, receiptShort:120, deadStock:800,  inTransit:16000, avgSale:5180, sale:null, physical:null},
+      {prod:"HSD",  capacity:37000, opening:14250,receiptGross:0,     receiptShort:0,   deadStock:1200, inTransit:24000, avgSale:6740, sale:null, physical:null},
+      {prod:"HOBC", capacity:8000,  opening:3160, receiptGross:0,     receiptShort:0,   deadStock:300,  inTransit:0,     avgSale:680,  sale:null, physical:null}
+    ]
+  },
+  // Tank Gain/Loss log — daily gain/loss (Physical − Book) rolls into monthly & yearly month-wise.
+  // Litres and as % of throughput. Negative = loss, positive = gain.
+  tankGL:{
+    year:2026, currentMonth:"June 2026",
+    monthly:[
+      {m:"Jan", pmg:-142, hsd:-198, hobc:-12, pmgPct:-0.09, hsdPct:-0.10, hobcPct:-0.06, sale:359000},
+      {m:"Feb", pmg:-98,  hsd:-156, hobc:-8,  pmgPct:-0.07, hsdPct:-0.08, hobcPct:-0.05, sale:344000},
+      {m:"Mar", pmg:+64,  hsd:-210, hobc:-15, pmgPct:+0.04, hsdPct:-0.10, hobcPct:-0.07, sale:370000},
+      {m:"Apr", pmg:-176, hsd:-188, hobc:-10, pmgPct:-0.10, hsdPct:-0.09, hobcPct:-0.06, sale:370000},
+      {m:"May", pmg:-88,  hsd:+92,  hobc:-6,  pmgPct:-0.05, hsdPct:+0.04, hobcPct:-0.04, sale:377000},
+      {m:"Jun", pmg:-120, hsd:-164, hobc:-9,  pmgPct:-0.08, hsdPct:-0.08, hobcPct:-0.05, sale:236000}
+    ],
+    // daily gain/loss for the current month (to date) — feeds the daily summary + MTD figure
+    daily:[
+      {d:"18", pmg:-14, hsd:-22, hobc:-2},{d:"19", pmg:+6,  hsd:-18, hobc:-1},
+      {d:"20", pmg:-11, hsd:-9,  hobc:-1},{d:"21", pmg:-8,  hsd:-26, hobc:-2},
+      {d:"22", pmg:-19, hsd:-12, hobc:0 },{d:"23", pmg:+4,  hsd:-15, hobc:-1},
+      {d:"24", pmg:-12, hsd:-20, hobc:-2}
+    ]
+  },
+  // Monthly shortage settlement: individual claims roll into ONE monthly summary.
+  // Logistics validates ALL claims → unlocks dealer acknowledgement → Finance posts
+  // ONE ledger transaction, due 15 days after month closure.
+  monthlyShortage:{
+    month:"May 2026", monthClosed:"31 May 2026", dueDate:"15 Jun 2026",
+    logisticsValidated:true,           // gate: dealer can only acknowledge once true
+    dealerAcknowledged:false,
+    financePosted:false,
+    claims:[
+      {id:"SH-101",date:"04 May",prod:"PMG",inv:"INV-7501",tanker:"LES-7726",trip:"TRP-87810",shortL:180,amount:47754},
+      {id:"SH-107",date:"12 May",prod:"HSD",inv:"INV-7548",tanker:"TLX-4471",trip:"TRP-87922",shortL:210,amount:57320},
+      {id:"SH-112",date:"19 May",prod:"PMG",inv:"INV-7602",tanker:"KHI-2290",trip:"TRP-88003",shortL:95,amount:25204},
+      {id:"SH-119",date:"27 May",prod:"PMG",inv:"INV-7702",tanker:"LES-7726",trip:"TRP-88097",shortL:320,amount:84896}
+    ]
+  },
+  shortages:[
+    {id:"SH-124",prod:"HSD",inv:"INV-7741",tanker:"TLX-4471",trip:"TRP-88142",delivered:25000,gauged:24760,short:240,step:2,status:"Logistics review"},
+    {id:"SH-119",prod:"PMG",inv:"INV-7702",tanker:"LES-7726",trip:"TRP-88097",delivered:16000,gauged:15680,short:320,step:4,status:"Reimbursed",credit:84896}
+  ],
+  complaints:[
+    {id:"CMP-052",title:"Dispenser 3 — calibration drift",desc:"Nozzle 3 over-reading on PMG; suspected meter calibration.",cat:"Dispenser",raised:"22 Jun",sla:48,elapsed:31,status:"In progress",eng:"Engineering — Centre"},
+    {id:"CMP-047",title:"Canopy light failure — forecourt",desc:"Two canopy lights out on the north island, night visibility low.",cat:"Electrical",raised:"14 Jun",sla:72,elapsed:72,status:"Resolved",eng:"Engineering — North"}
+  ],
+  notifications:[
+    {id:"NT-061",icon:"⚠",type:"bad",title:"Payment overdue",body:"₨1,842,300 overdue since 21 Jun. Daily ₨5,000 penalty accruing on INV-7702.",time:"2h ago",tab:"ledger",unread:true},
+    {id:"NT-060",icon:"📋",type:"warn",title:"May shortage settlement — approval needed",body:"Logistics validated all 4 claims (₨215,174). Approve to send to Finance.",time:"5h ago",tab:"shortage",unread:true},
+    {id:"NT-059",icon:"📄",type:"acc",title:"New document uploaded",body:"Price revision notice — 16 Jun added to your Documents.",time:"1d ago",tab:"documents",unread:true},
+    {id:"NT-058",icon:"🚚",type:"acc",title:"Delivery in transit",body:"ORD-2458 · PMG 16,000 L dispatched · ETA today 16:30.",time:"1d ago",tab:"track",unread:false},
+    {id:"NT-057",icon:"✅",type:"good",title:"Order approved",body:"ORD-2461 · HSD 24,000 L approved by ASM Bilal Ahmed.",time:"2d ago",tab:"orders",unread:false},
+    {id:"NT-056",icon:"💳",type:"acc",title:"Price revision effective",body:"PMG ₨265.30 · HSD ₨272.95 from 16 Jun.",time:"3d ago",tab:"pricing",unread:false}
+  ],
+  // Retail & indent (ex-depot) pricing — last 7 revisions
+  pricingHistory:[
+    {date:"16 Jun 2026", pmgRetail:265.30, hsdRetail:272.95, pmgIndent:251.80, hsdIndent:259.10},
+    {date:"01 Jun 2026", pmgRetail:262.10, hsdRetail:269.40, pmgIndent:248.90, hsdIndent:255.80},
+    {date:"16 May 2026", pmgRetail:258.60, hsdRetail:266.20, pmgIndent:245.30, hsdIndent:252.70},
+    {date:"01 May 2026", pmgRetail:260.40, hsdRetail:268.10, pmgIndent:247.00, hsdIndent:254.40},
+    {date:"16 Apr 2026", pmgRetail:255.90, hsdRetail:263.50, pmgIndent:242.80, hsdIndent:250.10},
+    {date:"01 Apr 2026", pmgRetail:253.20, hsdRetail:261.00, pmgIndent:240.40, hsdIndent:247.90},
+    {date:"16 Mar 2026", pmgRetail:256.80, hsdRetail:264.30, pmgIndent:243.60, hsdIndent:251.00}
+  ],
+  profile:{
+    legalName:"City Star Filling Station", dealer:"Muhammad Akram", cnic:"35202-XXXXXXX-1",
+    siteCode:"N-014", customerNo:"12122", category:"Franchise (DODO)",
+    address:"Multan Road, Thokar Niaz Baig, Lahore", city:"Lahore", region:"North",
+    asm:"Bilal Ahmed", rm:"North RM",
+    contact:"+92 300 XXXXXXX", email:"citystar.n014@dealer.pk",
+    ogra:"OGRA/LIC/2019/447", agreementFrom:"01 Jan 2022", agreementTo:"31 Dec 2026",
+    tanks:[{prod:"PMG",cap:24000},{prod:"HSD",cap:37000}], nozzles:8, creditLimit:6_000_000
+  },
+  documents:[
+    {id:"DOC-221",type:"Invoice",title:"Fuel Invoice INV-7741",date:"24 Jun 2026",cat:"invoice",new:true},
+    {id:"DOC-219",type:"Letter",title:"Price revision notice — 16 Jun",date:"16 Jun 2026",cat:"letter",new:true},
+    {id:"DOC-210",type:"Form K",title:"Form K — Q2 2026 stock declaration",date:"10 Jun 2026",cat:"formk",new:false},
+    {id:"DOC-205",type:"Invoice",title:"Lube Invoice LUB-0883",date:"10 Jun 2026",cat:"invoice",new:false},
+    {id:"DOC-198",type:"Letter",title:"Credit-policy reminder — overdue",date:"05 Jun 2026",cat:"letter",new:false},
+    {id:"DOC-187",type:"Form K",title:"Form K — Q1 2026 stock declaration",date:"31 Mar 2026",cat:"formk",new:false}
+  ]
+};
+const PKR = n => "₨"+Math.round(n).toLocaleString("en-PK");
+const L = n => n.toLocaleString("en-PK")+" L";
+
+/* ============ SCREENS ============ */
+const screens = {
+
+home(){
+  const s=D.sales, util=Math.round(D.balance/D.creditLimit*100);
+  return `
+  <div class="hero-greet">Assalam-o-Alaikum, <b>City Star</b> 👋</div>
+  <div class="hero-sub">${new Date().toLocaleDateString("en-PK",{weekday:'long',day:'numeric',month:'long'})} · ASM ${D.dealer.asm}</div>
+
+  <div class="live-card" onclick="go('track')">
+    <div class="live-top">
+      <span class="live-badge"><i></i>LIVE</span>
+      <span class="live-eta mono">ETA 16:30</span>
+    </div>
+    <div class="live-body">
+      <div class="live-prod"><span class="pill pmg">PMG</span> 16,000 L · in transit</div>
+      <div class="live-meta mono">ORD-2458 · Tanker TLX-4471 · Trip TRP-88142</div>
+    </div>
+    <div class="live-stages">
+      ${["Invoiced","Dispatched","Arriving","Decant"].map((s,i)=>`<div class="lst ${i<2?'done':i===2?'now':''}"><span class="lsd"></span><span class="lsl">${s}</span></div>`).join("")}
+    </div>
+  </div>
+
+  <div class="balance-card ${D.overdue>0?'overdue':''}">
+    <div class="cap">Outstanding Balance</div>
+    <div class="amt">${PKR(D.balance)}</div>
+    <div class="meta">Credit limit ${PKR(D.creditLimit)} · ${util}% utilised</div>
+    ${D.overdue>0?`
+    <div class="overdue-strip">
+      <div class="ovl"><span class="ovi">⚠</span> Overdue ${PKR(D.overdue)}</div>
+      <div class="ovr">Due ${D.dueDate} · ${D.overdueDays}d late</div>
+    </div>`:''}
+    <div class="split">
+      <div><div class="l">Available credit</div><div class="v">${PKR(D.creditLimit-D.balance)}</div></div>
+      <div><div class="l">Last payment</div><div class="v">${PKR(D.lastPayment.amt)}</div></div>
+    </div>
+    ${D.overdue>0?`<button class="pay-btn" onclick="go('ledger')">Settle overdue ${PKR(D.overdue)}</button>`:''}
+  </div>
+
+  <div class="arrive-banner" onclick="go('receipt')">
+    <div class="ab-l"><div class="ab-ic">📦</div>
+      <div><div class="ab-t">Delivery arrived — receive now</div><div class="ab-s">ORD-2458 · PMG 16,000 L · Tanker TLX-4471</div></div></div>
+    <div class="ab-go">›</div>
+  </div>
+
+  <div class="quickgrid">
+    <div class="qa" onclick="go('orders')"><div class="qi">🛒</div><div class="ql">New Order</div></div>
+    <div class="qa" onclick="go('receipt')"><div class="qi">📦</div><div class="ql">Receive</div></div>
+    <div class="qa" onclick="go('sales')"><div class="qi">✍️</div><div class="ql">Log Sales</div></div>
+    <div class="qa" onclick="go('shortage')"><div class="qi">⚖️</div><div class="ql">Shortage</div></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat pmg"><div class="cap">PMG · avg/day</div><div class="v">${s.pmgDay.toLocaleString()}<span class="u"> L</span></div><div class="chg up">▲ +${s.pmgChg}% vs last mo</div></div>
+    <div class="stat hsd"><div class="cap">HSD · avg/day</div><div class="v">${s.hsdDay.toLocaleString()}<span class="u"> L</span></div><div class="chg down">▼ ${s.hsdChg}% vs last mo</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Active Orders</h3><span class="more" onclick="go('orders')">View all</span></div>
+    <div class="card-b" style="padding-top:4px">
+      ${miniOrder(D.orders[0])}
+      ${miniOrder(D.orders[1])}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Needs your attention</h3></div>
+    <div class="card-b" style="padding-top:4px">
+      <div class="minirow">
+        <div class="left"><div class="dot" style="background:var(--warn-soft)">⚖️</div>
+        <div><div class="t">Shortage SH-124 in review</div><div class="s">HSD 240 L · logistics</div></div></div>
+        <div class="r"><span class="pill warn">Step 2/4</span></div>
+      </div>
+      <div class="minirow" onclick="go('shortage')" style="cursor:pointer">
+        <div class="left"><div class="dot" style="background:var(--warn-soft)">📋</div>
+        <div><div class="t">May shortage — approval needed</div><div class="s">${PKR(D.monthlyShortage.claims.reduce((a,c)=>a+c.amount,0))} · validated by logistics</div></div></div>
+        <div class="r"><span class="pill warn">Approve</span></div>
+      </div>
+      <div class="minirow">
+        <div class="left"><div class="dot" style="background:var(--accent-soft)">🛠️</div>
+        <div><div class="t">Complaint CMP-052</div><div class="s">SLA 31/48 hrs elapsed</div></div></div>
+        <div class="r"><span class="pill acc">In progress</span></div>
+      </div>
+      <div class="minirow">
+        <div class="left"><div class="dot" style="background:var(--good-soft)">💰</div>
+        <div><div class="t">Shortage credit posted</div><div class="s">${PKR(84896)} · SH-119</div></div></div>
+        <div class="r"><span class="pill good">Done</span></div>
+      </div>
+    </div>
+  </div>`;
+},
+
+orders(){
+  return `
+  <div class="seg" id="orderSeg">
+    <button class="on" onclick="orderSeg('active',this)">Active</button>
+    <button onclick="orderSeg('history',this)">History</button>
+    <button onclick="orderSeg('new',this)">New Order</button>
+  </div>
+  <div id="orderPane">${orderPane('active')}</div>`;
+},
+
+track(){
+  const stages=[
+    {st:"Order placed",time:"24 Jun · 09:12",state:"done"},
+    {st:"Approved by ASM/RM",time:"24 Jun · 10:40 · Bilal Ahmed",state:"done"},
+    {st:"Routed to logistics",time:"24 Jun · 11:05",state:"done"},
+    {st:"Invoiced at depot",time:"24 Jun · 14:20 · Tanker TLX-4471",state:"done"},
+    {st:"Dispatched",time:"In transit · ETA 16:30",state:"now"},
+    {st:"Arrived at site",time:"Awaiting",state:"pending"},
+    {st:"Decanted & gauged",time:"Awaiting",state:"pending"}
+  ];
+  return `
+  <div class="track-head">
+    <div class="order-id">ORD-2458 · tracking</div>
+    <div class="th-prod">PMG · 16,000 L</div>
+    <div class="th-eta">Tanker TLX-4471 · Trip TRP-88142 · ETA today 16:30</div>
+  </div>
+
+  <div class="card"><div class="card-b">
+    <div class="stages">
+      ${stages.map(s=>`
+        <div class="stage-i ${s.state}">
+          <div class="stage-dot">${s.state==='done'?'✓':s.state==='now'?'🚚':''}</div>
+          <div class="stage-txt"><div class="st">${s.st}</div><div class="stime">${s.time}</div></div>
+        </div>`).join("")}
+    </div>
+
+    <div class="gps-box">
+      <div class="gps-map">
+        <div class="truck">🚚</div>
+        <div class="pin">📍</div>
+      </div>
+      <div class="gps-soon">📡 Live GPS activates when transport telematics feed is connected</div>
+    </div>
+  </div></div>
+
+  <div class="divider">Other in-transit</div>
+  <div class="card"><div class="card-b" style="padding-top:6px">
+    ${miniOrder(D.orders[0])}
+  </div></div>`;
+},
+
+ledger(){
+  const util=Math.round(D.balance/D.creditLimit*100);
+  return `
+  <div class="balance-card ${D.overdue>0?'overdue':''}">
+    <div class="cap">Current Outstanding</div>
+    <div class="amt">${PKR(D.balance)}</div>
+    <div class="meta">As of ${new Date().toLocaleDateString("en-PK",{day:'numeric',month:'short'})} · ${util}% of limit</div>
+    ${D.overdue>0?`
+    <div class="overdue-strip">
+      <div class="ovl"><span class="ovi">⚠</span> Overdue ${PKR(D.overdue)}</div>
+      <div class="ovr">Due ${D.dueDate} · ${D.overdueDays}d late</div>
+    </div>`:''}
+    <div class="split">
+      <div><div class="l">Credit limit</div><div class="v">${PKR(D.creditLimit)}</div></div>
+      <div><div class="l">Available</div><div class="v">${PKR(D.creditLimit-D.balance)}</div></div>
+      <div><div class="l">Overdue</div><div class="v" style="${D.overdue>0?'color:#FF9B93':''}">${PKR(D.overdue)}</div></div>
+    </div>
+  </div>
+
+  ${D.overdue>0?`
+  <div class="penalty-warn">
+    <div class="pw-ic">⚠</div>
+    <div class="pw-txt"><b>Credit-policy penalty — accruing daily</b><span>${PKR(D.penalty.perInstance)} charged per overdue invoice, repeating every day it stays unpaid.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Accruing penalties</h3><span class="mono" style="font-size:11px;color:var(--bad)">+${PKR(D.penalty.perInstance*D.penalty.accruing.length)}/day</span></div>
+    <div class="card-b" style="padding-top:4px">
+      ${D.penalty.accruing.map(a=>`
+        <div class="accrue-row">
+          <div class="ar-l">
+            <span class="pill ${a.prod==='PMG'?'pmg':'hsd'}" style="font-size:9px">${a.prod}</span>
+            <div><div class="ar-inv">${a.invoice}</div><div class="ar-meta mono">Due ${a.dueDate} · day ${a.daysOverdue} overdue</div></div>
+          </div>
+          <div class="ar-r"><div class="ar-amt mono">${PKR(a.daysOverdue*D.penalty.perInstance)}</div><div class="ar-sub">${a.daysOverdue} × ${PKR(D.penalty.perInstance)}</div></div>
+        </div>`).join("")}
+      <div class="pen-foot">Accrual stops the day the invoice is paid in full.</div>
+    </div>
+  </div>`:''}
+
+  <div class="card">
+    <div class="card-h"><h3>Penalty log</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">${D.penalty.ytdCount} this year · ${PKR(D.penalty.ytdTotal)}</span></div>
+    <div class="card-b" style="padding-top:4px">
+      ${D.penalty.log.map(p=>`
+        <div class="pen-row">
+          <div class="pen-l">
+            <div class="pen-ic">⚠</div>
+            <div><div class="pen-t">${p.id} · ${p.invoice} <span class="pen-day">day ${p.day}</span></div><div class="pen-d">${p.date} · ${p.reason}</div></div>
+          </div>
+          <div class="pen-amt mono">−${PKR(p.amount)}</div>
+        </div>`).join("")}
+      <div class="pen-foot">Policy: ${PKR(D.penalty.perInstance)} per overdue invoice, charged ${D.penalty.cycle} until paid.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Statement</h3><span class="more">Export PDF</span></div>
+    <div class="card-b" style="padding-top:2px">
+      ${D.ledger.map(tx=>`
+        <div class="led-tx">
+          <div class="ic ${tx.pen?'pen':tx.type}">${tx.pen?'⚠':tx.type==='dr'?'↑':'↓'}</div>
+          <div class="meta"><div class="t">${tx.t}</div><div class="d">${tx.d}</div></div>
+          <div class="amt ${tx.type}">${tx.amt>0?'+':'−'}${PKR(Math.abs(tx.amt))}<div class="bal">bal ${PKR(tx.bal)}</div></div>
+        </div>`).join("")}
+    </div>
+  </div>
+  <button class="btn ghost">Download full statement</button>`;
+},
+
+sales(){
+  const max=Math.max(...D.sales.months.flatMap(m=>[m.pmg,m.hsd]));
+  return `
+  <div class="seg seg-4" id="salesSeg">
+    <button class="on" onclick="salesSeg('dls',this)">Daily Sales Log</button>
+    <button onclick="salesSeg('analysis',this)">Analysis</button>
+    <button onclick="salesSeg('calendar',this)">Orders</button>
+    <button onclick="salesSeg('gl',this)">Gain/Loss</button>
+  </div>
+  <div id="salesPane">${salesPane('dls')}</div>`;
+},
+
+shortage(){
+  return `
+  <div class="seg" id="shortSeg">
+    <button class="on" onclick="shortSeg('month',this)">Monthly settlement</button>
+    <button onclick="shortSeg('claims',this)">Open claims</button>
+  </div>
+  <div id="shortPane">${shortPane('month')}</div>`;
+},
+
+receipt(){
+  const d=D.pendingReceipts[0];
+  if(!d) return `<div class="empty"><div class="ei">📦</div><div class="et">No deliveries to receive</div><div class="es">Arrived deliveries appear here for product receipt entry.</div></div>`;
+  return `
+  <div class="rcpt-head">
+    <div class="order-id">Product Receipt · ${d.id} · ${d.inv}</div>
+    <div class="th-prod"><span class="pill ${d.prod==='PMG'?'pmg':'hsd'}">${d.prod}</span> Product Receipt</div>
+  </div>
+
+  <div class="id-strip" style="margin-bottom:13px">
+    <div class="ids"><span class="idl">Tanker</span><span class="idv">🚚 ${d.tanker}</span></div>
+    <div class="ids"><span class="idl">Trip</span><span class="idv">${d.trip}</span></div>
+  </div>
+
+  <div class="cap" style="margin-bottom:7px">Per-chamber receipt · enter dips in mm</div>
+  ${d.chambers.map(c=>{
+    const lmm=(c.cap/c.fullDip);
+    return `
+    <div class="card chamber-card" data-ch="${c.ch}" data-cap="${c.cap}" data-fulldip="${c.fullDip}" data-inv="${c.invQty}">
+      <div class="ch-head">
+        <div><b>Chamber ${c.ch}</b><span class="ch-meta">cap ${c.cap.toLocaleString()} L · full dip ${c.fullDip} mm · ${lmm.toFixed(2)} L/mm</span></div>
+        <span class="pill grey">Inv ${c.invQty.toLocaleString()} L</span>
+      </div>
+      <div class="dip-grid">
+        <div class="dip-f"><label>Calibration dip (mm)</label><input class="calDip" type="number" value="${c.fullDip}" oninput="calcChamber(${c.ch})"></div>
+        <div class="dip-f"><label>Receipt dip (mm)</label><input class="rcptDip" type="number" placeholder="measured" oninput="calcChamber(${c.ch})"></div>
+      </div>
+      <div class="ch-result">
+        <div class="cr"><span class="crl">Shortage dip</span><span class="crv shortDip">—</span><span class="cru">mm</span></div>
+        <div class="cr"><span class="crl">Shortage</span><span class="crv shortL">—</span><span class="cru">L</span></div>
+        <div class="cr"><span class="crl">Received</span><span class="crv recvL">—</span><span class="cru">L</span></div>
+      </div>
+    </div>`;
+  }).join("")}
+
+  <div class="summary-box">
+    <div class="sl"><span>Invoiced quantity</span><b id="rInv">${d.chambers.reduce((a,c)=>a+c.invQty,0).toLocaleString()} L</b></div>
+    <div class="sl"><span>Total received (→ tomorrow's DLS receipt)</span><b id="rRecv">— L</b></div>
+    <div class="sl tot"><span>Total shortage</span><b id="rShort" style="color:var(--pmg)">— L</b></div>
+  </div>
+
+  <div class="field">
+    <label>Invoice image · mandatory</label>
+    <div class="upload-box" id="upBox" onclick="mockUpload()">
+      <div class="up-ic">📷</div>
+      <div class="up-t" id="upTxt">Tap to capture / upload invoice</div>
+      <div class="up-s">Required to submit · driver/carriage rep to acknowledge dips</div>
+    </div>
+  </div>
+
+  <button class="btn" id="rcptSubmit" onclick="submitReceipt()">Confirm receipt</button>
+  <div class="note" style="margin-top:9px;font-size:10.5px;color:var(--ink-faint)">Formula — L/mm = chamber capacity ÷ full dip; shortage L = shortage dip × L/mm. Total received auto-fills tomorrow's DLS receipt figure. A shortage &gt; 0 raises a claim to logistics with tanker &amp; trip attached.</div>`;
+},
+
+complaints(){
+  return `
+  <button class="btn" style="margin-bottom:13px" onclick="alert('Opens complaint form: category, asset/dispenser, description, photos. Engineering module assigns SLA by category.')">🛠️ Raise a complaint</button>
+  ${D.complaints.map(c=>{
+    const pct=Math.min(c.elapsed/c.sla*100,100);
+    const resolved=c.status==="Resolved";
+    const breach=pct>=100&&!resolved;
+    const col=resolved?'var(--good)':breach?'var(--bad)':pct>75?'var(--warn)':'var(--accent)';
+    return `
+    <div class="card cmp-card">
+      <div class="cmp-top">
+        <div><div class="cmp-title">${c.title}</div><div class="cmp-id">${c.id} · ${c.cat} · raised ${c.raised}</div></div>
+        <span class="pill ${resolved?'good':breach?'bad':'acc'}">${c.status}</span>
+      </div>
+      <div class="cmp-desc">${c.desc}</div>
+      <div class="cap">SLA — ${c.eng}</div>
+      <div class="sla-bar"><div class="sf" style="width:${pct}%;background:${col}"></div></div>
+      <div class="sla-meta"><span>${c.elapsed} / ${c.sla} hrs</span><span>${resolved?'Closed within SLA':breach?'SLA breached':(c.sla-c.elapsed)+' hrs left'}</span></div>
+    </div>`;
+  }).join("")}`;
+},
+
+more(){
+  return `
+  <div class="divider">More surfaces</div>
+  <div class="card"><div class="card-b" style="padding:4px 14px">
+    ${moreRow('receipt','📦','Product Receipt','Per-chamber receipt entry · shortage calc')}
+    ${moreRow('shortage','⚖️','Shortage','Decantation shortage → reimbursement')}
+    ${moreRow('ledger','📒','Ledger','Balance · ageing · penalties')}
+    ${moreRow('complaints','🛠️','Complaints','Engineering SLA tracker')}
+  </div></div>
+  <div class="divider">Account</div>
+  <div class="card"><div class="card-b" style="padding:4px 14px">
+    ${moreRow('profile','🏪','Site Profile','N-014 · City Star Filling · Lahore')}
+    ${moreRow('pricing','💳','Rates & Pricing','Retail & indent · last revisions')}
+    ${moreRow('documents','📄','Documents','Invoices · Form K · letters'+(D.documents.filter(d=>d.new).length?` · ${D.documents.filter(d=>d.new).length} new`:''))}
+    ${moreRow(null,'⚙️','Settings & support','Language, notifications, help')}
+  </div></div>`;
+},
+
+pricing(){
+  const h=D.pricingHistory;
+  const latest=h[0], prev=h[1];
+  const chg=(a,b)=>{const d=a-b;return d>0?`▲ ${d.toFixed(2)}`:d<0?`▼ ${Math.abs(d).toFixed(2)}`:'▬';};
+  const chgCls=(a,b)=>a>b?'up':a<b?'down':'flat';
+  return `
+  <div class="stat-row">
+    <div class="stat pmg"><div class="cap">PMG retail · current</div><div class="v">${latest.pmgRetail.toFixed(2)}</div><div class="chg ${chgCls(latest.pmgRetail,prev.pmgRetail)}">${chg(latest.pmgRetail,prev.pmgRetail)} vs prev</div></div>
+    <div class="stat hsd"><div class="cap">HSD retail · current</div><div class="v">${latest.hsdRetail.toFixed(2)}</div><div class="chg ${chgCls(latest.hsdRetail,prev.hsdRetail)}">${chg(latest.hsdRetail,prev.hsdRetail)} vs prev</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Pricing history</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">last ${h.length} revisions</span></div>
+    <div class="card-b" style="padding:0">
+      <div class="price-tbl">
+        <div class="pt-row pt-hdr">
+          <span>Effective</span><span class="ptc pmg">PMG R</span><span class="ptc pmg">PMG I</span><span class="ptc hsd">HSD R</span><span class="ptc hsd">HSD I</span>
+        </div>
+        ${h.map((r,i)=>`
+          <div class="pt-row ${i===0?'pt-now':''}">
+            <span class="pt-date mono">${r.date}</span>
+            <span class="ptc mono">${r.pmgRetail.toFixed(2)}</span>
+            <span class="ptc mono dim">${r.pmgIndent.toFixed(2)}</span>
+            <span class="ptc mono">${r.hsdRetail.toFixed(2)}</span>
+            <span class="ptc mono dim">${r.hsdIndent.toFixed(2)}</span>
+          </div>`).join("")}
+      </div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">R = retail (pump) price · I = indent / ex-depot price, per litre (₨). Prices read from the company price master; a price-revision letter is issued to Documents on each change.</div>`;
+},
+
+profile(){
+  const p=D.profile;
+  const row=(l,v)=>`<div class="pf-row"><span class="pf-l">${l}</span><span class="pf-v">${v}</span></div>`;
+  return `
+  <div class="pf-hero">
+    <div class="pf-avatar">CS</div>
+    <div><div class="pf-name">${p.legalName}</div><div class="pf-sub mono">${p.siteCode} · Customer ${p.customerNo}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Dealer</h3></div>
+    <div class="card-b">
+      ${row('Dealer name',p.dealer)}
+      ${row('CNIC',p.cnic)}
+      ${row('Contact',p.contact)}
+      ${row('Email',p.email)}
+      ${row('Category',p.category)}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Site</h3></div>
+    <div class="card-b">
+      ${row('Address',p.address)}
+      ${row('City · Region',p.city+' · '+p.region)}
+      ${row('ASM',p.asm)}
+      ${row('RM',p.rm)}
+      ${row('OGRA licence',p.ogra)}
+      ${row('Agreement',p.agreementFrom+' → '+p.agreementTo)}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Infrastructure</h3></div>
+    <div class="card-b">
+      ${p.tanks.map(t=>row(t.prod+' tank',t.cap.toLocaleString()+' L')).join("")}
+      ${row('Nozzles',p.nozzles)}
+      ${row('Credit limit',PKR(p.creditLimit))}
+    </div>
+  </div>`;
+},
+
+documents(){
+  const cats={invoice:'🧾 Invoices',formk:'📋 Form K',letter:'✉️ Letters'};
+  const byCat={};
+  D.documents.forEach(d=>{(byCat[d.cat]=byCat[d.cat]||[]).push(d);});
+  return `
+  <div class="note" style="margin-bottom:12px;font-size:10.5px;color:var(--ink-soft)">Documents uploaded to the portal — product invoices, Form K declarations, and letters issued to you. New uploads trigger a notification.</div>
+  ${Object.entries(byCat).map(([cat,docs])=>`
+    <div class="card">
+      <div class="card-h"><h3>${cats[cat]||cat}</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">${docs.length}</span></div>
+      <div class="card-b" style="padding-top:4px">
+        ${docs.map(d=>`
+          <div class="doc-row">
+            <div class="doc-l">
+              <div class="doc-t">${d.title} ${d.new?'<span class="doc-new">NEW</span>':''}</div>
+              <div class="doc-d mono">${d.id} · ${d.date}</div>
+            </div>
+            <div class="doc-dl">⬇</div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("")}`;
+},
+
+notifications(){
+  const list=D.notifications;
+  const unread=list.filter(n=>n.unread).length;
+  return `
+  <div class="notif-head">
+    <div><div class="nh-t">${list.length} notifications</div><div class="nh-s">${unread} unread</div></div>
+    ${unread?`<button class="nh-clear" onclick="markAllRead()">Mark all read</button>`:''}
+  </div>
+  <div class="card"><div class="card-b" style="padding:2px 0">
+    ${list.map(n=>`
+      <div class="notif-row ${n.unread?'unread':''}" onclick="openNotif('${n.id}','${n.tab}')">
+        <div class="nr-ic ${n.type}">${n.icon}</div>
+        <div class="nr-body">
+          <div class="nr-t">${n.title}${n.unread?'<span class="nr-dot"></span>':''}</div>
+          <div class="nr-b">${n.body}</div>
+          <div class="nr-time mono">${n.time}</div>
+        </div>
+        <div class="nr-go">›</div>
+      </div>`).join("")}
+  </div></div>
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">Alerts for orders, deliveries, shortages, payments, price revisions and new documents. Tap any to open it.</div>`;
+},
+};
+
+/* ============ helpers ============ */
+function miniOrder(o){
+  const map={approval:{p:'warn',t:'Awaiting approval'},transit:{p:'acc',t:'In transit'},delivered:{p:'good',t:'Delivered'}};
+  const m=map[o.status]||{p:'grey',t:o.status};
+  const ic=o.prod==='Lubricant'?'🛒':o.prod==='PMG'?'🔴':'🔵';
+  return `<div class="minirow" onclick="${o.status==='transit'?"go('track')":''}" style="cursor:pointer">
+    <div class="left"><div class="dot" style="background:var(--grey-soft)">${ic}</div>
+    <div><div class="t">${o.prod}${o.qty?' · '+L(o.qty):''}</div><div class="s">${o.id} · ${o.date}</div></div></div>
+    <div class="r"><div class="rv">${PKR(o.amount)}</div><span class="pill ${m.p}">${m.t}</span></div>
+  </div>`;
+}
+function moreRow(tab,ic,t,s){
+  return `<div class="minirow" ${tab?`onclick="go('${tab}')"`:''} style="cursor:pointer">
+    <div class="left"><div class="dot" style="background:var(--bg)">${ic}</div>
+    <div><div class="t">${t}</div><div class="s" style="font-family:var(--sans)">${s}</div></div></div>
+    <div class="r" style="color:var(--ink-faint);font-size:18px">›</div></div>`;
+}
+
+/* order sub-panes */
+function orderPane(seg){
+  if(seg==='active'){
+    const a=D.orders.filter(o=>o.status!=='delivered');
+    return a.map(o=>orderCard(o)).join("");
+  }
+  if(seg==='history'){
+    const h=D.orders.filter(o=>o.status==='delivered');
+    return h.map(o=>orderCard(o)).join("");
+  }
+  // NEW order builder — Fuel or Lube mode
+  return `
+  <div class="ord-mode" id="ordMode">
+    <button class="${orderMode==='fuel'?'on':''}" onclick="setOrderMode('fuel')">⛽ Fuel</button>
+    <button class="${orderMode==='lube'?'on':''}" onclick="setOrderMode('lube')">🛢️ Lubricants</button>
+  </div>
+  <div id="ordBuild">${orderMode==='lube'?lubeBuilder():fuelBuilder()}</div>`;
+}
+function fuelBuilder(){
+  return `
+  <div class="cap" style="margin-bottom:8px">Select product</div>
+  <div class="prod-pick" id="prodPick">
+    <div class="pp pmg on" onclick="pickProd(this,'pmg')"><div class="pn" style="color:var(--pmg)">PMG</div><div class="pp-s">₨265.30/L</div></div>
+    <div class="pp hsd" onclick="pickProd(this,'hsd')"><div class="pn" style="color:var(--hsd)">HSD</div><div class="pp-s">₨272.95/L</div></div>
+  </div>
+
+  <div class="field">
+    <label>Quantity · multiples of 8,000 L (1 chamber)</label>
+    <div class="qty-step">
+      <button onclick="bumpQty(-8000)">−</button>
+      <input id="qty" value="16,000" readonly>
+      <button onclick="bumpQty(8000)">+</button>
+    </div>
+    <div class="comp-hint" id="compHint">🛢️ 2 chambers · 16,000 L load</div>
+  </div>
+
+  <div class="field"><label>Requested delivery date</label><input type="date" value="2026-06-27"></div>
+  <div class="field"><label>Delivery note (optional)</label><textarea rows="2" placeholder="Decant before 14:00; tank 2 priority…"></textarea></div>
+
+  <div class="summary-box">
+    <div class="sl"><span id="sLine">PMG · 16,000 L × ₨265.30</span><b id="sAmt">₨4,244,800</b></div>
+    <div class="sl"><span>Available credit after order</span><b id="sCredit">₨1,469,600</b></div>
+    <div class="sl" id="sCreditWarn" style="display:none;color:var(--bad)"><span>⚠ Exceeds available credit</span><b></b></div>
+    <div class="sl tot"><span>Routes to</span><b style="font-family:var(--sans);color:var(--accent);font-size:12px">ASM Bilal → RM approval</b></div>
+  </div>
+
+  <button class="btn" onclick="alert('Order submitted → ASM Bilal Ahmed for approval → RM → Logistics. You will get a notification at each stage and can track it under Track.')">Submit order for approval</button>
+  <div class="note" style="margin-top:9px;font-size:10.5px;color:var(--ink-faint)">Fuel orders ship in full tanker chambers — quantity locks to multiples of 8,000 L. Checked against available credit before routing. Chain: ASM → RM → Logistics.</div>`;
+}
+function orderCard(o){
+  const map={approval:{p:'warn',t:'Awaiting approval'},transit:{p:'acc',t:'In transit'},delivered:{p:'good',t:'Delivered'}};
+  const m=map[o.status]||{p:'grey',t:o.status};
+  return `<div class="card order-card">
+    <div class="order-top">
+      <div><div class="order-id">${o.id} · ${o.date}</div><div class="order-title">${o.prod}${o.items?' · '+o.items:o.qty?' · '+L(o.qty):''}</div></div>
+      <span class="pill ${m.p}">${m.t}</span>
+    </div>
+    ${o.qty?`<div class="order-line"><span>Quantity</span><b>${L(o.qty)}</b></div>`:''}
+    <div class="order-line"><span>Invoice value</span><b>${PKR(o.amount)}</b></div>
+    ${o.by?`<div class="order-line"><span>Pending with</span><b style="font-family:var(--sans)">${o.by}</b></div>`:''}
+    <div class="order-foot">
+      ${o.status==='transit'?`<button class="btn ghost sm" style="width:auto;padding:8px 16px" onclick="go('track')">Track delivery</button>`:`<span class="cap">${o.status==='delivered'?'Completed':'In approval chain'}</span>`}
+      ${o.status==='delivered'?`<button class="btn ghost sm" style="width:auto;padding:8px 16px">Reorder</button>`:''}
+    </div>
+  </div>`;
+}
+
+/* ===== DLS / Sales record builders ===== */
+function salesPane(seg){
+  if(seg==='analysis') return analysisPane();
+  if(seg==='calendar') return calendarPane();
+  if(seg==='gl') return glPane();
+  return dlsPane();
+}
+let glView='daily';
+function glPane(){
+  const g=D.tankGL;
+  // current month-to-date from daily
+  const mtd={pmg:0,hsd:0,hobc:0};
+  g.daily.forEach(d=>{mtd.pmg+=d.pmg;mtd.hsd+=d.hsd;mtd.hobc+=d.hobc;});
+  const mtdAll=mtd.pmg+mtd.hsd+mtd.hobc;
+  const fmtGL=n=>(n>0?'+':'')+n.toLocaleString();
+  return `
+  <div class="gl-mtd ${mtdAll<0?'loss':'gain'}">
+    <div class="gm-cap">${g.currentMonth} · gain/loss to date</div>
+    <div class="gm-amt">${fmtGL(mtdAll)}<span> L</span></div>
+    <div class="gm-split">
+      <div><span class="gms-l">PMG</span><span class="gms-v">${fmtGL(mtd.pmg)}</span></div>
+      <div><span class="gms-l">HSD</span><span class="gms-v">${fmtGL(mtd.hsd)}</span></div>
+      <div><span class="gms-l">HOBC</span><span class="gms-v">${fmtGL(mtd.hobc)}</span></div>
+    </div>
+  </div>
+
+  <div class="seg" id="glSeg">
+    <button class="${glView==='daily'?'on':''}" onclick="glSeg('daily',this)">Daily</button>
+    <button class="${glView==='monthly'?'on':''}" onclick="glSeg('monthly',this)">Monthly</button>
+  </div>
+  <div id="glBody">${glView==='daily'?glDaily():glMonthly()}</div>`;
+}
+function glDaily(){
+  const g=D.tankGL, dy=g.daily;
+  const fmtGL=n=>(n>0?'+':'')+n.toLocaleString();
+  const cls=n=>n<0?'neg':n>0?'pos':'';
+  const tot={pmg:0,hsd:0,hobc:0};
+  dy.forEach(d=>{tot.pmg+=d.pmg;tot.hsd+=d.hsd;tot.hobc+=d.hobc;});
+  const totAll=tot.pmg+tot.hsd+tot.hobc;
+  const maxAbs=Math.max(...dy.map(d=>Math.abs(d.pmg+d.hsd+d.hobc)),1);
+  return `
+  <div class="card">
+    <div class="card-h"><h3>Daily gain/loss · ${g.currentMonth}</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">litres</span></div>
+    <div class="card-b" style="padding:0">
+      <div class="gl-tbl">
+        <div class="gl-row gl-hdr"><span>Day</span><span class="glc pmg">PMG</span><span class="glc hsd">HSD</span><span class="glc acc">HOBC</span><span class="glc">Net</span></div>
+        ${dy.map(d=>{const net=d.pmg+d.hsd+d.hobc;return `
+          <div class="gl-row">
+            <span class="gl-m mono">${d.d} Jun</span>
+            <span class="glc mono ${cls(d.pmg)}">${fmtGL(d.pmg)}</span>
+            <span class="glc mono ${cls(d.hsd)}">${fmtGL(d.hsd)}</span>
+            <span class="glc mono ${cls(d.hobc)}">${fmtGL(d.hobc)}</span>
+            <span class="glc mono ${cls(net)} glnet">${fmtGL(net)}</span>
+          </div>`;}).join("")}
+        <div class="gl-row gl-tot">
+          <span class="gl-m">MTD</span>
+          <span class="glc mono ${cls(tot.pmg)}">${fmtGL(tot.pmg)}</span>
+          <span class="glc mono ${cls(tot.hsd)}">${fmtGL(tot.hsd)}</span>
+          <span class="glc mono ${cls(tot.hobc)}">${fmtGL(tot.hobc)}</span>
+          <span class="glc mono ${cls(totAll)} glnet">${fmtGL(totAll)}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Daily net trend</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">gain ▲ / loss ▼</span></div>
+    <div class="card-b">
+      <div class="gl-bars">
+        ${dy.map(d=>{const net=d.pmg+d.hsd+d.hobc;const h=Math.abs(net)/maxAbs*100;const up=net>=0;
+          return `<div class="glb"><div class="glb-track"><div class="glb-fill ${up?'up':'down'}" style="height:${h}%;${up?'bottom':'top'}:50%"></div></div><div class="glb-x mono">${d.d}</div></div>`;}).join("")}
+      </div>
+      <div class="gl-mid"></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">Each day's gain/loss is Physical − Book from that day's DLS. Negative = loss, positive = gain.</div>`;
+}
+function glMonthly(){
+  const g=D.tankGL, ms=g.monthly;
+  const yt={pmg:0,hsd:0,hobc:0};
+  ms.forEach(m=>{yt.pmg+=m.pmg;yt.hsd+=m.hsd;yt.hobc+=m.hobc;});
+  const ytAll=yt.pmg+yt.hsd+yt.hobc;
+  const fmtGL=n=>(n>0?'+':'')+n.toLocaleString();
+  const cls=n=>n<0?'neg':n>0?'pos':'';
+  const maxAbs=Math.max(...ms.map(m=>Math.abs(m.pmg+m.hsd+m.hobc)),1);
+  return `
+  <div class="card">
+    <div class="card-h"><h3>Month-wise gain/loss · ${g.year}</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">litres</span></div>
+    <div class="card-b" style="padding:0">
+      <div class="gl-tbl">
+        <div class="gl-row gl-hdr"><span>Month</span><span class="glc pmg">PMG</span><span class="glc hsd">HSD</span><span class="glc acc">HOBC</span><span class="glc">Net</span></div>
+        ${ms.map(m=>{const net=m.pmg+m.hsd+m.hobc;return `
+          <div class="gl-row">
+            <span class="gl-m mono">${m.m}</span>
+            <span class="glc mono ${cls(m.pmg)}">${fmtGL(m.pmg)}</span>
+            <span class="glc mono ${cls(m.hsd)}">${fmtGL(m.hsd)}</span>
+            <span class="glc mono ${cls(m.hobc)}">${fmtGL(m.hobc)}</span>
+            <span class="glc mono ${cls(net)} glnet">${fmtGL(net)}</span>
+          </div>`;}).join("")}
+        <div class="gl-row gl-tot">
+          <span class="gl-m">YTD</span>
+          <span class="glc mono ${cls(yt.pmg)}">${fmtGL(yt.pmg)}</span>
+          <span class="glc mono ${cls(yt.hsd)}">${fmtGL(yt.hsd)}</span>
+          <span class="glc mono ${cls(yt.hobc)}">${fmtGL(yt.hobc)}</span>
+          <span class="glc mono ${cls(ytAll)} glnet">${fmtGL(ytAll)}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Monthly net trend</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">gain ▲ / loss ▼</span></div>
+    <div class="card-b">
+      <div class="gl-bars">
+        ${ms.map(m=>{const net=m.pmg+m.hsd+m.hobc;const h=Math.abs(net)/maxAbs*100;const up=net>=0;
+          return `<div class="glb"><div class="glb-track"><div class="glb-fill ${up?'up':'down'}" style="height:${h}%;${up?'bottom':'top'}:50%"></div></div><div class="glb-x mono">${m.m.slice(0,1)}</div></div>`;}).join("")}
+      </div>
+      <div class="gl-mid"></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">Daily gain/loss (Physical − Book) from the DLS rolls up by month and year. Negative = loss, positive = gain. Report cuts can be refined (by product, %, vs tolerance).</div>`;
+}
+function dlsCard(p){
+  const netReceipt=p.receiptGross-p.receiptShort;
+  const total=p.opening+netReceipt;
+  const pillCls=p.prod==='PMG'?'pmg':p.prod==='HSD'?'hsd':'acc';
+  return `
+  <div class="card dls-card" data-prod="${p.prod}"
+       data-opening="${p.opening}" data-receipt="${netReceipt}"
+       data-dead="${p.deadStock}" data-transit="${p.inTransit}" data-avg="${p.avgSale}">
+    <div class="card-h">
+      <h3><span class="pill ${pillCls}">${p.prod}</span> Daily Sales Log</h3>
+      <span class="dls-cap mono">cap ${p.capacity.toLocaleString()} L</span>
+    </div>
+    <div class="card-b">
+      <div class="dls-auto">
+        <div class="da"><span class="dal">Opening <i>auto</i></span><span class="dav mono">${p.opening.toLocaleString()}</span></div>
+        <div class="da"><span class="dal">Net receipt <i>auto</i></span><span class="dav mono">${netReceipt.toLocaleString()}</span></div>
+        <div class="da tot"><span class="dal">Total stock</span><span class="dav mono" id="dTotal_${p.prod}">${total.toLocaleString()}</span></div>
+      </div>
+      ${p.receiptShort>0?`<div class="dls-recnote mono">Receipt ${p.receiptGross.toLocaleString()} − shortage ${p.receiptShort} (company-repaid, not physical) = ${netReceipt.toLocaleString()} L into stock</div>`:''}
+
+      <div class="dls-entry two">
+        <div class="de"><label>Net sales (L)</label><input class="dSale" type="number" placeholder="0" oninput="calcDLS('${p.prod}')"></div>
+        <div class="de"><label>Physical stock — dip → L</label><input class="dPhys" type="number" placeholder="measured L" oninput="calcDLS('${p.prod}')"></div>
+      </div>
+
+      <div class="dls-out">
+        <div class="do"><span class="dol">Book stock</span><span class="dov mono" id="dBook_${p.prod}">—</span></div>
+        <div class="do"><span class="dol">Gain / loss</span><span class="dov mono" id="dGL_${p.prod}">—</span></div>
+        <div class="do"><span class="dol">Useable stock</span><span class="dov mono" id="dUse_${p.prod}">—</span></div>
+      </div>
+
+      <div class="dls-cover">
+        <div class="dc"><span class="dcl">Days cover · on-hand</span><span class="dcv big" id="dCover_${p.prod}">—</span></div>
+        <div class="dc transit"><span class="dcl">Incl. in-transit (${p.inTransit.toLocaleString()} L)</span><span class="dcv big" id="dCoverT_${p.prod}">—</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+function dlsPane(){
+  const submitted=D.dls.submitted;
+  return `
+  <div class="dls-banner ${submitted?'done':''}">
+    <div class="dlb-l"><div class="dlb-ic">${submitted?'✅':'📋'}</div>
+      <div><div class="dlb-t">${submitted?'DLS submitted for '+D.dls.date:'Submit today\u2019s DLS'}</div>
+      <div class="dlb-s">${submitted?'Ordering unlocked':'Reporting yesterday\u2019s movements · ordering locked until submitted'}</div></div></div>
+  </div>
+  ${D.dls.products.map(dlsCard).join("")}
+  <div class="card"><div class="card-b" style="padding:11px 14px">
+    <div class="formula-note">
+      <b>Opening roll</b> Today = Yesterday opening − sale + net receipt<br>
+      <b>Net receipt</b> Invoiced − shortage (shortage repaid by company, no physical stock)<br>
+      <b>Book</b> Total − sale &nbsp;·&nbsp; <b>Gain/Loss</b> Physical − book (derived, no manual entry)<br>
+      <b>Useable</b> Physical − dead stock &nbsp;·&nbsp; <b>Days cover</b> Useable ÷ avg daily sale<br>
+      <span class="fn-soft">First 5 days use previous-period average; running average thereafter. Net receipt auto-fetched from Product Receipt (same-product deliveries summed). Daily gain/loss is logged for the monthly &amp; yearly Tank Gain/Loss report.</span>
+    </div>
+  </div></div>
+  <button class="btn" id="dlsSubmit" onclick="submitDLS()">Submit DLS · ${D.dls.date}</button>
+  <div class="note" style="margin-top:9px;font-size:10.5px;color:var(--ink-faint)">Hard gate: no order can be placed until today's DLS is submitted; the block escalates if yesterday was also missed. 10:00 AM daily reminder. ASM verifies on the monthly visit; confirmed figures feed reconciliation.</div>`;
+}
+function analysisPane(){
+  const s=D.sales;
+  // product mix from latest month
+  const last=s.months[s.months.length-1];
+  const totMix=last.pmg+last.hsd;
+  const pmgPct=Math.round(last.pmg/totMix*100), hsdPct=100-pmgPct;
+  // donut via conic-gradient
+  const pmgDeg=pmgPct*3.6;
+  // daily trend line (last 14 days, combined PMG+HSD)
+  const dy=s.daily;
+  const vals=dy.map(d=>d.pmg+d.hsd);
+  const maxV=Math.max(...vals)*1.08, minV=Math.min(...vals)*0.92;
+  const W=300,H=110,pad={l:6,r:6,t:8,b:8};
+  const X=i=>pad.l+(W-pad.l-pad.r)*(i/(dy.length-1));
+  const Y=v=>H-pad.b-(H-pad.t-pad.b)*((v-minV)/(maxV-minV));
+  const linePMG=dy.map((d,i)=>(i?"L":"M")+X(i).toFixed(0)+" "+Y(d.pmg+d.hsd).toFixed(0)).join(" ");
+  const area=linePMG+` L ${X(dy.length-1).toFixed(0)} ${H-pad.b} L ${X(0).toFixed(0)} ${H-pad.b} Z`;
+  // avg & best day
+  const avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  const bestIdx=vals.indexOf(Math.max(...vals));
+  const monthLitres=s.months.map(m=>m.pmg+m.hsd);
+  const momChg=(((monthLitres.at(-1)-monthLitres.at(-2))/monthLitres.at(-2))*100).toFixed(1);
+
+  return `
+  <div class="stat-row">
+    <div class="stat pmg"><div class="cap">Avg daily total</div><div class="v">${(avg/1000).toFixed(1)}<span class="u">k L</span></div><div class="chg ${momChg>=0?'up':'down'}">${momChg>=0?'▲ +':'▼ '}${momChg}% MoM</div></div>
+    <div class="stat hsd"><div class="cap">Best day (14d)</div><div class="v">${(vals[bestIdx]/1000).toFixed(1)}<span class="u">k L</span></div><div class="chg up">${dy[bestIdx].d} Jun</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Product mix</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">${last.m} 2026</span></div>
+    <div class="card-b">
+      <div class="mix-wrap">
+        <div class="donut" style="background:conic-gradient(var(--pmg) 0 ${pmgDeg}deg, var(--hsd) ${pmgDeg}deg 360deg)">
+          <div class="donut-hole"><div class="dh-v">${pmgPct}<span>%</span></div><div class="dh-l">PMG</div></div>
+        </div>
+        <div class="mix-legend">
+          <div class="ml"><span class="mlc" style="background:var(--pmg)"></span><div><b>PMG</b> ${pmgPct}%</div><span class="mlv mono">${last.pmg}k L</span></div>
+          <div class="ml"><span class="mlc" style="background:var(--hsd)"></span><div><b>HSD</b> ${hsdPct}%</div><span class="mlv mono">${last.hsd}k L</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Daily sales trend</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">last 14 days · total L</span></div>
+    <div class="card-b">
+      <svg viewBox="0 0 ${W} ${H}" class="trend-svg" preserveAspectRatio="none">
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".18"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        <path d="${area}" fill="url(#tg)"/>
+        <path d="${linePMG}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+        ${dy.map((d,i)=>`<circle cx="${X(i).toFixed(0)}" cy="${Y(d.pmg+d.hsd).toFixed(0)}" r="2" fill="var(--accent)"/>`).join("")}
+      </svg>
+      <div class="trend-axis mono"><span>${dy[0].d} Jun</span><span>avg ${(avg/1000).toFixed(1)}k</span><span>${dy.at(-1).d} Jun</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>Monthly throughput</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">'000 L</span></div>
+    <div class="card-b">
+      <div class="bar-chart">
+        ${(()=>{const max=Math.max(...s.months.flatMap(m=>[m.pmg,m.hsd]));return s.months.map(m=>`
+          <div class="bcol"><div class="bars">
+            <div class="bar pmg" style="height:${m.pmg/max*100}%"></div>
+            <div class="bar hsd" style="height:${m.hsd/max*100}%"></div>
+          </div><div class="bx">${m.m}</div></div>`).join("")})()}
+      </div>
+      <div class="legend-row"><span><i style="background:var(--pmg)"></i>PMG</span><span><i style="background:var(--hsd)"></i>HSD</span></div>
+    </div>
+  </div>`;
+}
+
+function calendarPane(){
+  const c=D.orderCalendar;
+  const monthName=new Date(c.year,c.month,1).toLocaleString("en-PK",{month:"long",year:"numeric"});
+  const dows=["M","T","W","T","F","S","S"];
+  // max fuel qty in month → scales the in-cell fill bars
+  const allQ=Object.values(c.byDate).flat().filter(o=>o.qty).map(o=>o.qty);
+  const maxQ=Math.max(...allQ,8000);
+  // monthly totals
+  const tot={PMG:0,HSD:0,LUB:0};
+  let orderCount=0, fuelDays=0;
+  Object.values(c.byDate).forEach(arr=>{ if(arr.some(o=>o.qty))fuelDays++;
+    arr.forEach(o=>{tot[o.prod]=(tot[o.prod]||0)+(o.qty||0);orderCount++;}); });
+  const totFuel=tot.PMG+tot.HSD;
+  const pmgW=totFuel?Math.round(tot.PMG/totFuel*100):0;
+
+  // build cells
+  let cells="";
+  for(let i=0;i<c.firstDow;i++) cells+=`<div class="cal-cell empty"></div>`;
+  for(let d=1;d<=c.days;d++){
+    const ords=c.byDate[d];
+    let inner=`<div class="cal-d">${d}</div>`;
+    if(ords){
+      const dayTotal=ords.reduce((a,o)=>a+(o.qty||0),0);
+      inner+=`<div class="cal-ords">${ords.map(o=>{
+        const cls=o.prod==='PMG'?'pmg':o.prod==='HSD'?'hsd':'lub';
+        if(!o.qty) return `<div class="cal-bar lub"><span class="cb-q">Lube</span></div>`;
+        const w=Math.max(28,Math.round(o.qty/maxQ*100));
+        return `<div class="cal-bar ${cls}" style="--w:${w}%"><span class="cb-q">${(o.qty/1000)}k</span></div>`;
+      }).join("")}</div>`;
+      if(dayTotal) inner+=`<div class="cal-tot mono">${(dayTotal/1000)}k L</div>`;
+    }
+    cells+=`<div class="cal-cell ${ords?'has':''}">${inner}</div>`;
+  }
+
+  return `
+  <div class="cal-summary">
+    <div class="cs-top">
+      <div><div class="cs-cap">Ordered in ${monthName.split(" ")[0]}</div>
+        <div class="cs-big">${(totFuel/1000).toLocaleString()}<span>k L</span></div></div>
+      <div class="cs-side">
+        <div class="cs-line"><span class="csl">${orderCount} orders</span><span class="csl">${fuelDays} delivery days</span></div>
+        <div class="cs-line"><span class="csl">${(totFuel/8000).toFixed(0)} chambers total</span></div>
+      </div>
+    </div>
+    <div class="cs-bar"><div class="csb pmg" style="width:${pmgW}%"></div><div class="csb hsd" style="width:${100-pmgW}%"></div></div>
+    <div class="cs-legend">
+      <span><i style="background:var(--pmg)"></i>PMG ${tot.PMG.toLocaleString()} L</span>
+      <span><i style="background:var(--hsd)"></i>HSD ${tot.HSD.toLocaleString()} L</span>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-b">
+    <div class="cal-head"><b>${monthName}</b><span class="mono" style="font-size:10.5px;color:var(--ink-soft)">bar width = quantity</span></div>
+    <div class="cal-dow">${dows.map(d=>`<span>${d}</span>`).join("")}</div>
+    <div class="cal-grid">${cells}</div>
+  </div></div>
+
+  <div class="card">
+    <div class="card-h"><h3>Order log · ${monthName.split(" ")[0]}</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">${orderCount} orders</span></div>
+    <div class="card-b" style="padding-top:4px">
+      ${Object.entries(c.byDate).sort((a,b)=>b[0]-a[0]).flatMap(([day,arr])=>
+        arr.map(o=>{
+          const cls=o.prod==='PMG'?'pmg':o.prod==='HSD'?'hsd':'grey';
+          const q=o.qty?`${o.qty.toLocaleString()} L`:(o.label||'Lube');
+          const ch=o.qty?` · ${o.qty/8000} ch`:'';
+          return `<div class="ol-row">
+            <div class="ol-l"><span class="ol-day mono">${day} ${monthName.split(" ")[0].slice(0,3)}</span>
+              <span class="pill ${cls}" style="font-size:9px">${o.prod==='LUB'?'Lube':o.prod}</span></div>
+            <div class="ol-q mono">${q}<span class="ol-ch">${ch}</span></div>
+          </div>`;
+        })
+      ).join("")}
+    </div>
+  </div>
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">Bar width scales to order quantity; the figure shows litres ('k = ×1,000). Tap a future date in the live app to place an order for that day.</div>`;
+}
+
+/* ===== Lube catalogue builders ===== */
+const lubeCart={}; // sku -> cartons
+function cartLines(){
+  return Object.entries(lubeCart).filter(([,q])=>q>0).map(([sku,q])=>{
+    const s=D.lubeCatalogue.find(x=>x.sku===sku);
+    return {s,q,units:q*s.unitsPerCarton,litres:q*s.unitsPerCarton*s.pack,value:q*s.pricePerCarton};
+  });
+}
+function lubeBuilder(){
+  const fams={};
+  D.lubeCatalogue.forEach(s=>{(fams[s.family]=fams[s.family]||[]).push(s);});
+  const lines=cartLines();
+  const totVal=lines.reduce((a,l)=>a+l.value,0);
+  const totL=lines.reduce((a,l)=>a+l.litres,0);
+  const totCtn=lines.reduce((a,l)=>a+l.q,0);
+  const totUnits=lines.reduce((a,l)=>a+l.units,0);
+  return `
+  <div class="cap" style="margin-bottom:8px">SK ZIC catalogue · order by SKU · pack · carton</div>
+  ${Object.entries(fams).map(([fam,skus])=>`
+    <div class="card">
+      <div class="card-h"><h3>${fam}</h3><span class="pill grey" style="font-size:9px">${skus[0].tag}</span></div>
+      <div class="card-b" style="padding-top:4px">
+        ${skus.map(s=>{
+          const cartonL=(s.pack*s.unitsPerCarton);
+          const inCart=lubeCart[s.sku]||0;
+          return `
+          <div class="sku-row">
+            <div class="sku-l">
+              <div class="sku-grade">${s.grade} <span class="sku-pack">${s.pack} L</span></div>
+              <div class="sku-meta mono">${s.unitsPerCarton}/carton · ${cartonL} L · ${PKR(s.pricePerCarton)}/ctn</div>
+            </div>
+            <div class="sku-r">
+              ${inCart>0?`
+                <div class="sku-step">
+                  <button onclick="bumpCart('${s.sku}',-1)">−</button>
+                  <span class="mono">${inCart}</span>
+                  <button onclick="bumpCart('${s.sku}',1)">+</button>
+                </div>`:`
+                <button class="sku-add" onclick="bumpCart('${s.sku}',1)">Add</button>`}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`).join("")}
+
+  ${lines.length?`
+  <div class="divider">Your lube order · ${totCtn} cartons</div>
+  <div class="card"><div class="card-b" style="padding-top:6px">
+    ${lines.map(l=>`
+      <div class="cart-row">
+        <div class="cart-l"><div class="cart-name">${l.s.family} · ${l.s.grade}</div>
+        <div class="cart-meta mono">${l.s.pack} L × ${l.s.unitsPerCarton}/ctn · ${l.litres} L · ${PKR(l.value)}</div></div>
+        <div class="sku-step"><button onclick="bumpCart('${l.s.sku}',-1)">−</button><span class="mono">${l.q}</span><button onclick="bumpCart('${l.s.sku}',1)">+</button></div>
+      </div>`).join("")}
+  </div></div>
+  <div class="summary-box">
+    <div class="sl"><span>${totCtn} cartons · ${totUnits} units</span><b>${totL.toLocaleString()} L</b></div>
+    <div class="sl"><span>Available credit after order</span><b class="mono">${PKR(Math.max(0,D.creditLimit-D.balance-totVal))}</b></div>
+    <div class="sl tot"><span>Order value</span><b class="mono">${PKR(totVal)}</b></div>
+  </div>
+  <button class="btn" onclick="submitLube(${totVal})">Submit lube order · ${PKR(totVal)}</button>
+  <div class="note" style="margin-top:9px;font-size:10.5px;color:var(--ink-faint)">Routes through the same approval chain: ASM → RM → Logistics. Checked against available credit before routing.</div>
+  `:`
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">Add SKUs to build your order. Quantities are in cartons; totals show units, litres and value. Catalogue and prices read from the lubricant price master.</div>`}`;
+}
+
+/* ===== Shortage settlement builders ===== */
+function shortPane(seg){
+  return seg==='claims'?shortClaimsPane():shortMonthPane();
+}
+function shortMonthPane(){
+  const m=D.monthlyShortage;
+  const total=m.claims.reduce((a,c)=>a+c.amount,0);
+  const totalL=m.claims.reduce((a,c)=>a+c.shortL,0);
+  // state machine: validated? acknowledged? posted?
+  const state = m.financePosted?'posted': m.dealerAcknowledged?'acknowledged': m.logisticsValidated?'awaiting_ack':'awaiting_logistics';
+  const statePill = {
+    awaiting_logistics:{c:'grey',t:'Logistics verifying'},
+    awaiting_ack:{c:'warn',t:'Awaiting your approval'},
+    acknowledged:{c:'acc',t:'Sent to finance'},
+    posted:{c:'good',t:'Posted to ledger'}
+  }[state];
+  // pipeline
+  const steps=[
+    {l:"Claims filed",done:true},
+    {l:"Logistics validated",done:m.logisticsValidated},
+    {l:"Dealer approved",done:m.dealerAcknowledged},
+    {l:"Finance posted",done:m.financePosted}
+  ];
+  return `
+  <div class="settle-card">
+    <div class="settle-top">
+      <div><div class="settle-cap">Monthly shortage settlement</div>
+      <div class="settle-month">${m.month}</div></div>
+      <span class="pill ${statePill.c}">${statePill.t}</span>
+    </div>
+    <div class="settle-amt">${PKR(total)}</div>
+    <div class="settle-meta mono">${m.claims.length} claims · ${totalL.toLocaleString()} L · closed ${m.monthClosed}</div>
+    <div class="settle-due ${state==='posted'?'':'pending'}">
+      <span>📅 Due ${m.dueDate}</span><span>15 days after month closure</span>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-b">
+    <div class="settle-pipe">
+      ${steps.map((s,i)=>`
+        <div class="sp ${s.done?'done':(steps[i-1]?.done?'now':'')}">
+          <div class="sp-dot">${s.done?'✓':''}</div>
+          <div class="sp-l">${s.l}</div>
+        </div>`).join('<div class="sp-line"></div>')}
+    </div>
+  </div></div>
+
+  <div class="card">
+    <div class="card-h"><h3>Claims in this settlement</h3><span class="mono" style="font-size:11px;color:var(--ink-soft)">${m.claims.length} items</span></div>
+    <div class="card-b" style="padding-top:2px">
+      ${m.claims.map(c=>`
+        <div class="settle-row">
+          <div class="sr-l">
+            <span class="pill ${c.prod==='PMG'?'pmg':'hsd'}" style="font-size:9px">${c.prod}</span>
+            <div><div class="sr-id">${c.id} · ${c.date}</div><div class="sr-meta mono">${c.tanker} · ${c.trip} · ${c.shortL} L</div></div>
+          </div>
+          <div class="sr-amt mono">${PKR(c.amount)}</div>
+        </div>`).join("")}
+      <div class="settle-total"><span>Total claim</span><b class="mono">${PKR(total)}</b></div>
+    </div>
+  </div>
+
+  ${settleAction(state,total,m)}`;
+}
+function settleAction(state,total,m){
+  if(state==='awaiting_logistics') return `
+    <div class="settle-locked">🔒 Approval unlocks once Logistics validates every claim for ${m.month}.</div>`;
+  if(state==='awaiting_ack') return `
+    <button class="btn" onclick="ackShortage()">Approve ${PKR(total)} settlement</button>
+    <div class="note" style="margin-top:9px;font-size:10.5px;color:var(--ink-faint)">Logistics has validated all ${m.claims.length} claims. Your approval lets Finance post the total as one ledger credit, due ${m.dueDate}.</div>`;
+  if(state==='acknowledged') return `
+    <div class="settle-done acc">✓ Approved — sent to Finance. Will post as one ledger transaction by ${m.dueDate}.</div>`;
+  return `<div class="settle-done good">✓ ${PKR(total)} posted to ledger as a single transaction.</div>`;
+}
+function shortClaimsPane(){
+  return `
+  <button class="btn pmg" style="margin-bottom:13px" onclick="alert('Opens shortage capture: invoice no, tanker no, trip no, product, delivered qty, dealer-gauged qty, decant photos, temperature/density. Routes to logistics.')">⚖️ File a new shortage claim</button>
+  ${D.shortages.map(sh=>{
+    const pct=(sh.short/sh.delivered*100).toFixed(2);
+    const steps=["Filed","Logistics validated","In monthly settlement","Posted"];
+    return `
+    <div class="card claim-card">
+      <div class="claim-head">
+        <div><div class="claim-prod"><span class="pill ${sh.prod==='PMG'?'pmg':'hsd'}">${sh.prod}</span> ${sh.id}</div>
+        <div class="claim-meta">Invoice ${sh.inv} · ${pct}% short</div></div>
+        <span class="pill ${sh.step===4?'good':'warn'}">${sh.status}</span>
+      </div>
+      <div class="id-strip">
+        <div class="ids"><span class="idl">Tanker</span><span class="idv">🚚 ${sh.tanker}</span></div>
+        <div class="ids"><span class="idl">Trip</span><span class="idv">${sh.trip}</span></div>
+      </div>
+      <div class="gauge-row">
+        <div class="g"><div class="gl">Delivered</div><div class="gv">${sh.delivered.toLocaleString()}</div></div>
+        <div class="g"><div class="gl">Gauged</div><div class="gv">${sh.gauged.toLocaleString()}</div></div>
+        <div class="g short"><div class="gl">Shortage</div><div class="gv">−${sh.short}</div></div>
+      </div>
+      <div class="claim-steps">${steps.map((_,i)=>`<div class="cs ${i<sh.step?'on':''}"></div>`).join("")}</div>
+      <div class="claim-steps-lbl">${steps.map(s=>`<span>${s}</span>`).join("")}</div>
+    </div>`;
+  }).join("")}
+  <div class="note" style="margin-top:6px;font-size:10.5px;color:var(--ink-faint)">Individual claims are validated by Logistics, then rolled into the month-end settlement. Reimbursement posts as one transaction, due 15 days after month closure.</div>`;
+}
+const titles={home:"Home",orders:"Orders",track:"Delivery Tracker",ledger:"Ledger",sales:"Sales Records",shortage:"Shortage Claims",receipt:"Product Receipt",complaints:"Complaints",pricing:"Rates & Pricing",profile:"Site Profile",documents:"Documents",notifications:"Notifications",more:"More"};
+let cur="home";
+function go(tab){
+  cur=tab;
+  document.getElementById("appBody").innerHTML = screens[tab]();
+  document.getElementById("appBody").scrollTop=0;
+  document.getElementById("screenTitle").textContent=titles[tab];
+  // bottom nav highlight (map secondary screens to "more")
+  const navMap=(['home','sales','orders','track'].includes(tab))?tab:'more';
+  document.querySelectorAll("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===navMap));
+  document.querySelectorAll("#featlist li").forEach(li=>li.classList.toggle("on",li.dataset.tab===tab));
+  refreshBadge();
+}
+function refreshBadge(){
+  const b=document.getElementById("notifBadge"); if(!b)return;
+  const n=D.notifications.filter(x=>x.unread).length;
+  b.textContent=n>0?n:''; b.style.display=n>0?'flex':'none';
+}
+window.openNotif=(id,tab)=>{
+  const n=D.notifications.find(x=>x.id===id); if(n)n.unread=false;
+  if(tab && tab!=='null') go(tab);
+};
+window.markAllRead=()=>{
+  D.notifications.forEach(n=>n.unread=false);
+  go('notifications');
+};
+document.querySelectorAll("#tabbar button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll("#featlist li").forEach(li=>li.onclick=()=>go(li.dataset.tab));
+
+/* order interactions */
+window.orderSeg=(seg,el)=>{
+  document.querySelectorAll("#orderSeg button").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+  if(seg==='new'){ORDER.prod='pmg';ORDER.qty=16000;orderMode='fuel';}
+  document.getElementById("orderPane").innerHTML=orderPane(seg);
+};
+const ORDER={prod:'pmg',qty:16000};
+const RATE={pmg:265.30,hsd:272.95};
+const PNAME={pmg:'PMG',hsd:'HSD'};
+function refreshOrderCard(){
+  const isLube=ORDER.prod==='lube';
+  const qtyEl=document.getElementById("qty"), hint=document.getElementById("compHint");
+  if(isLube){
+    // lube switches to catalogue mode (no 8000 lock)
+    document.getElementById("sLine").textContent="Lubricant · catalogue order";
+    document.getElementById("sAmt").textContent="—";
+    hint.textContent="🛒 Lubricants order from SKU catalogue (pack sizes)";
+    document.getElementById("sCredit").textContent=PKR(D.creditLimit-D.balance);
+    document.getElementById("sCreditWarn").style.display="none";
+    return;
+  }
+  const rate=RATE[ORDER.prod], amt=ORDER.qty*rate, avail=D.creditLimit-D.balance-amt;
+  qtyEl.value=ORDER.qty.toLocaleString();
+  hint.textContent=`🛢️ ${ORDER.qty/8000} chamber${ORDER.qty/8000>1?'s':''} · ${ORDER.qty.toLocaleString()} L load`;
+  document.getElementById("sLine").textContent=`${PNAME[ORDER.prod]} · ${ORDER.qty.toLocaleString()} L × ₨${rate.toFixed(2)}`;
+  document.getElementById("sAmt").textContent=PKR(amt);
+  const over=avail<0;
+  document.getElementById("sCredit").textContent=PKR(Math.max(0,avail));
+  document.getElementById("sCreditWarn").style.display=over?"flex":"none";
+}
+window.pickProd=(el,p)=>{
+  document.querySelectorAll("#prodPick .pp").forEach(x=>x.classList.remove("on"));
+  el.classList.add("on");
+  ORDER.prod=p;
+  refreshOrderCard();
+};
+window.bumpQty=(d)=>{
+  ORDER.qty=Math.max(8000,ORDER.qty+d);   // hard floor + lock to 8,000 steps
+  refreshOrderCard();
+};
+/* receipt entry interactions */
+let invoiceUploaded=false;
+window.calcChamber=(ch)=>{
+  const card=document.querySelector(`.chamber-card[data-ch="${ch}"]`);
+  const cap=+card.dataset.cap, fullDip=+card.dataset.fulldip, invQty=+card.dataset.inv;
+  const lmm=cap/fullDip;
+  const calDip=+card.querySelector(".calDip").value||fullDip;
+  const rcptDip=card.querySelector(".rcptDip").value;
+  const shortDip=rcptDip===""?null:Math.max(0,calDip-(+rcptDip));
+  if(shortDip===null){
+    card.querySelector(".shortDip").textContent="—";
+    card.querySelector(".shortL").textContent="—";
+    card.querySelector(".recvL").textContent="—";
+  }else{
+    const shortL=shortDip*lmm;
+    const recvL=Math.max(0,invQty-shortL);
+    card.querySelector(".shortDip").textContent=shortDip.toFixed(0);
+    card.querySelector(".shortL").textContent=shortL.toFixed(1);
+    card.querySelector(".shortL").classList.toggle("short",shortL>0);
+    card.querySelector(".recvL").textContent=Math.round(recvL).toLocaleString();
+  }
+  rollReceiptTotals();
+};
+function rollReceiptTotals(){
+  let totShort=0, totRecv=0, anyEntered=false;
+  document.querySelectorAll(".chamber-card").forEach(card=>{
+    const cap=+card.dataset.cap, fullDip=+card.dataset.fulldip, invQty=+card.dataset.inv;
+    const lmm=cap/fullDip;
+    const calDip=+card.querySelector(".calDip").value||fullDip;
+    const rcptDip=card.querySelector(".rcptDip").value;
+    if(rcptDip!==""){anyEntered=true;
+      const shortL=Math.max(0,calDip-(+rcptDip))*lmm;
+      totShort+=shortL; totRecv+=Math.max(0,invQty-shortL);
+    }
+  });
+  if(anyEntered){
+    document.getElementById("rRecv").textContent=Math.round(totRecv).toLocaleString()+" L";
+    document.getElementById("rShort").textContent=(totShort>0?"−":"")+totShort.toFixed(1)+" L";
+  }
+}
+window.mockUpload=()=>{
+  invoiceUploaded=true;
+  const box=document.getElementById("upBox");
+  box.classList.add("done");
+  document.getElementById("upTxt").textContent="✓ Invoice captured · INV-7741.jpg";
+};
+window.submitReceipt=()=>{
+  const anyDip=[...document.querySelectorAll(".rcptDip")].some(i=>i.value!=="");
+  if(!anyDip){alert("Enter the receipt dip for at least one chamber before confirming.");return;}
+  if(!invoiceUploaded){alert("Invoice image is mandatory. Tap the upload box to capture it before confirming.");return;}
+  alert("Receipt confirmed.\n\n→ Total received auto-fills tomorrow's DLS receipt figure.\n→ Any shortage raises a claim to logistics with tanker & trip attached.\n→ Driver/carriage rep acknowledges the dips.");
+};
+
+/* ===== DLS interactions ===== */
+window.salesSeg=(seg,el)=>{
+  document.querySelectorAll("#salesSeg button").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+  document.getElementById("salesPane").innerHTML=salesPane(seg);
+};
+window.glSeg=(seg,el)=>{
+  glView=seg;
+  document.querySelectorAll("#glSeg button").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+  document.getElementById("glBody").innerHTML = seg==='daily'?glDaily():glMonthly();
+};
+const fmtL=n=>Math.round(n).toLocaleString("en-PK");
+window.calcDLS=(prod)=>{
+  const card=document.querySelector(`.dls-card[data-prod="${prod}"]`);
+  const opening=+card.dataset.opening, receipt=+card.dataset.receipt,
+        dead=+card.dataset.dead, transit=+card.dataset.transit, avg=+card.dataset.avg;
+  const total=opening+receipt;
+  const sale=card.querySelector(".dSale").value, phys=card.querySelector(".dPhys").value;
+  // book = total - sale ; gain/loss = physical - book ; useable = physical - dead
+  const set=(id,v,cls)=>{const e=document.getElementById(id);e.textContent=v;if(cls!==undefined){e.className="dov mono "+cls;}};
+  if(sale===""){set(`dBook_${prod}`,"—","");}
+  else{
+    const book=total-(+sale);
+    set(`dBook_${prod}`,fmtL(book),"");
+    if(phys!==""){
+      const gl=(+phys)-book;
+      const glEl=document.getElementById(`dGL_${prod}`);
+      glEl.textContent=(gl>0?"+":"")+fmtL(gl);
+      glEl.className="dov mono "+(gl<0?"neg":gl>0?"pos":"");
+    }
+  }
+  if(phys!==""){
+    const useable=(+phys)-dead;
+    document.getElementById(`dUse_${prod}`).textContent=fmtL(useable);
+    const cover=avg>0?(useable/avg):0;
+    const coverT=avg>0?((useable+transit)/avg):0;
+    document.getElementById(`dCover_${prod}`).textContent=cover.toFixed(1)+"d";
+    document.getElementById(`dCoverT_${prod}`).textContent=coverT.toFixed(1)+"d";
+    // colour days-cover: <3 red, <5 amber, else good
+    const cv=document.getElementById(`dCover_${prod}`);
+    cv.style.color=cover<3?"var(--bad)":cover<5?"var(--warn)":"var(--good)";
+  }
+};
+window.submitDLS=()=>{
+  const incomplete=[...document.querySelectorAll(".dls-card")].some(c=>
+    c.querySelector(".dSale").value==="" || c.querySelector(".dPhys").value===""
+  );
+  if(incomplete){alert("Enter net sales and physical stock for every product before submitting the DLS.");return;}
+  D.dls.submitted=true;
+  alert("DLS submitted for "+D.dls.date+".\n\n→ Ordering is now unlocked.\n→ Today's available stock carries forward as tomorrow's opening.\n→ Figures feed the ASM monthly reconciliation.");
+  document.getElementById("salesPane").innerHTML=salesPane('dls');
+};
+
+/* ===== Shortage settlement interactions ===== */
+window.shortSeg=(seg,el)=>{
+  document.querySelectorAll("#shortSeg button").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");
+  document.getElementById("shortPane").innerHTML=shortPane(seg);
+};
+window.ackShortage=()=>{
+  const m=D.monthlyShortage;
+  if(!m.logisticsValidated){alert("Logistics has not yet validated all claims. Approval is locked until validation completes.");return;}
+  const total=m.claims.reduce((a,c)=>a+c.amount,0);
+  if(confirm(`Approve the ${m.month} shortage settlement of ${PKR(total)}?\n\nThis confirms the validated claim total. Finance will post it as one ledger transaction, due ${m.dueDate}.`)){
+    m.dealerAcknowledged=true;
+    document.getElementById("shortPane").innerHTML=shortPane('month');
+  }
+};
+
+/* ===== Lube interactions (inside Orders) ===== */
+let orderMode='fuel';
+window.setOrderMode=(mode)=>{
+  orderMode=mode;
+  document.querySelectorAll("#ordMode button").forEach((b,i)=>b.classList.toggle("on",(i===0&&mode==='fuel')||(i===1&&mode==='lube')));
+  document.getElementById("ordBuild").innerHTML = mode==='lube'?lubeBuilder():fuelBuilder();
+  if(mode==='fuel'){ORDER.prod='pmg';ORDER.qty=16000;}
+};
+window.bumpCart=(sku,d)=>{
+  lubeCart[sku]=Math.max(0,(lubeCart[sku]||0)+d);
+  if(lubeCart[sku]===0) delete lubeCart[sku];
+  document.getElementById("ordBuild").innerHTML=lubeBuilder();
+};
+window.submitLube=(val)=>{
+  alert("Lube order submitted ("+PKR(val)+").\n\n→ Routes to ASM Bilal → RM → Logistics.\n→ Track under Active orders once approved.");
+  Object.keys(lubeCart).forEach(k=>delete lubeCart[k]);
+  // back to fuel default and show Active list
+  orderMode='fuel';
+  orderSeg('active',document.querySelector('#orderSeg button'));
+};
+
+window.go=go;
+go("home");</script>
+</body>
+</html>
